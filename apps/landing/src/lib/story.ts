@@ -1,9 +1,9 @@
-import type { SiteConfig, StatusSnapshot } from "@uptime-status/domain";
-import { renderStatusMail } from "@uptime-status/email";
-import { LOOK_NAMES, pagePalette } from "@uptime-status/look";
-import { previewStatus } from "@uptime-status/web/lib/previews.ts";
-import { renderNotices, renderPast, renderServices } from "@uptime-status/web/lib/render.ts";
-import { siteView } from "@uptime-status/web/lib/view.ts";
+import type { SiteConfig, StatusSnapshot } from "@tilde/domain";
+import { renderStatusMail } from "@tilde/email";
+import { LOOK_NAMES, pagePalette } from "@tilde/look";
+import { previewStatus } from "@tilde/web/lib/previews.ts";
+import { renderNotices, renderPast, renderServices } from "@tilde/web/lib/render.ts";
+import { siteView } from "@tilde/web/lib/view.ts";
 import mailExample from "../../../../examples/email-updates.config.json";
 import example from "../../../../examples/status.config.json";
 

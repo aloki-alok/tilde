@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const address = `http://127.0.0.1:${Number(process.env.STATUS_E2E_PORT ?? 4321) + 2}/uptime-status/`;
+const address = `http://127.0.0.1:${Number(process.env.STATUS_E2E_PORT ?? 4321) + 2}/tilde/`;
 
 test("the landing page loads clean, fits the screen and links to the source", async ({ page }) => {
   const errors: string[] = [];
@@ -9,7 +9,7 @@ test("the landing page loads clean, fits the screen and links to the source", as
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Get it on GitHub" }).first()).toHaveAttribute(
     "href",
-    "https://github.com/aloki-alok/uptime-status",
+    "https://github.com/aloki-alok/tilde",
   );
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -37,10 +37,10 @@ test("search engines and agents get one address and valid data", async ({ page, 
   await page.goto(address);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    "https://aloki-alok.github.io/uptime-status/",
+    "https://aloki-alok.github.io/tilde/",
   );
   const data = await page.locator('script[type="application/ld+json"]').textContent();
-  expect(JSON.parse(data ?? "")["@graph"][0].name).toBe("uptime-status");
+  expect(JSON.parse(data ?? "")["@graph"][0].name).toBe("Tilde");
   const guide = await request.get(`${address}llms.txt`);
   expect(await guide.text()).toContain("## How it compares");
   expect((await request.get(`${address}share.png`)).ok()).toBe(true);

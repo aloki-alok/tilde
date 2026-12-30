@@ -4,7 +4,7 @@ import { DESCRIPTION, GUIDE, questions, REPOSITORY } from "../lib/copy";
 
 export const GET: APIRoute = () => {
   const raw = REPOSITORY.replace("github.com", "raw.githubusercontent.com");
-  const text = `# uptime-status
+  const text = `# Tilde
 
 > ${DESCRIPTION}
 

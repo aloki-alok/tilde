@@ -1,8 +1,8 @@
-import type { LookName } from "@uptime-status/look";
-import { startDayDetails } from "@uptime-status/web/scripts/day-details.ts";
-import { required } from "@uptime-status/web/scripts/dom.ts";
-import { startHero } from "@uptime-status/web/scripts/hero.ts";
-import { startMotionControl } from "@uptime-status/web/scripts/motion-control.ts";
+import type { LookName } from "@tilde/look";
+import { startDayDetails } from "@tilde/web/scripts/day-details.ts";
+import { required } from "@tilde/web/scripts/dom.ts";
+import { startHero } from "@tilde/web/scripts/hero.ts";
+import { startMotionControl } from "@tilde/web/scripts/motion-control.ts";
 
 const heroes = [...document.querySelectorAll<HTMLCanvasElement>("[data-hero]")].map((canvas) => {
   const hero = startHero(canvas);

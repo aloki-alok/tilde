@@ -59,7 +59,7 @@ export default defineConfig({
       env: { ASTRO_DEV_BACKGROUND: "0" },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
-      url: `http://127.0.0.1:${port + 2}/uptime-status/`,
+      url: `http://127.0.0.1:${port + 2}/tilde/`,
     },
   ],
 });

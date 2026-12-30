@@ -1,6 +1,6 @@
-export const REPOSITORY = "https://github.com/aloki-alok/uptime-status";
+export const REPOSITORY = "https://github.com/aloki-alok/tilde";
 export const GUIDE = `${REPOSITORY}/blob/main/docs/self-hosting/README.md`;
-export const TITLE = "uptime-status: an open source status page you host yourself";
+export const TITLE = "Tilde: an open source status page you host yourself";
 export const DESCRIPTION =
   "A free, self-hosted status page drawn in text characters. It checks your services, shows 90 days of uptime, and emails your updates to people who sign up.";
 
@@ -58,5 +58,5 @@ export const QUICK_START = [
   "docker run -d --name status -p 8080:8080 \\",
   "  --restart unless-stopped \\",
   "  -v ./my-status:/status \\",
-  "  ghcr.io/aloki-alok/uptime-status",
+  "  ghcr.io/aloki-alok/tilde",
 ].join("\n");

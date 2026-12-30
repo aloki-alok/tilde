@@ -4,7 +4,7 @@ export const COMPARED_ON = "30 December 2026";
 
 export const comparison = [
   {
-    name: "uptime-status",
+    name: "Tilde",
     source: REPOSITORY,
     page: "One container on your server",
     email: "Yes",

@@ -1,5 +1,5 @@
 {
-  "name": "@uptime-status/landing",
+  "name": "@tilde/landing",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,12 +9,14 @@
     "check": "astro check"
   },
   "dependencies": {
-    "@astrojs/check": "0.9.10",
     "@fontsource/jetbrains-mono": "6.0.1",
-    "@uptime-status/domain": "workspace:*",
-    "@uptime-status/email": "workspace:*",
-    "@uptime-status/look": "workspace:*",
-    "@uptime-status/web": "workspace:*",
+    "@tilde/domain": "workspace:*",
+    "@tilde/email": "workspace:*",
+    "@tilde/look": "workspace:*",
+    "@tilde/web": "workspace:*",
     "astro": "7.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10"
   }
 }

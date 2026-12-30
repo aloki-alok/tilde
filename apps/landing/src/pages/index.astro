@@ -1,5 +1,5 @@
 ---
-import { LOOK_NAMES, LOOKS } from "@uptime-status/look";
+import { LOOK_NAMES, LOOKS } from "@tilde/look";
 import Step from "../components/Step.astro";
 import Page from "../layouts/Page.astro";
 import { COMPARED_ON, comparison } from "../lib/comparison";
@@ -11,7 +11,7 @@ const structuredData = {
   "@graph": [
     {
       "@type": "SoftwareApplication",
-      name: "uptime-status",
+      name: "Tilde",
       description: DESCRIPTION,
       url: new URL(Astro.url.pathname, Astro.site).href,
       applicationCategory: "DeveloperApplication",
@@ -31,7 +31,7 @@ const structuredData = {
     <div class="hero">
       <canvas aria-hidden="true" data-hero="operational"></canvas>
       <header class="site-header page">
-        <a class="wordmark" href={REPOSITORY}>uptime-status</a>
+        <a class="wordmark" href={REPOSITORY}>Tilde</a>
         <nav aria-label="Main"><a href={GUIDE}>Guide</a><a href={REPOSITORY}>GitHub</a></nav>
       </header>
     </div>
