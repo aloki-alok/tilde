@@ -75,6 +75,7 @@ Do not expose the current example build as a production status service. Its stat
 ## Operator guides
 
 - [Configuration](configuration.md)
+- [Upgrade a site to the text look](upgrading.md)
 - [AWS preview](aws-preview.md)
 - [Kuma history migration](kuma-history-migration.md)
 - [Amazon SES gates](ses.md)
