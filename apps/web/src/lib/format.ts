@@ -37,7 +37,11 @@ export function checkFrequency(seconds: number) {
   return seconds % 60 === 0 ? `every ${seconds / 60} minutes` : `every ${seconds} seconds`;
 }
 
+const DAYS_BEFORE_A_PERCENTAGE = 7;
+
 export function uptimeLabel(history: Component["history"]) {
+  const known = history.filter((day) => day.state !== "unknown").length;
+  if (known > 0 && known < DAYS_BEFORE_A_PERCENTAGE) return "New";
   const measured = history.flatMap((day) => (day.uptime === null ? [] : [day.uptime]));
   if (measured.length === 0) return "No data";
   const average = measured.reduce((sum, uptime) => sum + uptime, 0) / measured.length;

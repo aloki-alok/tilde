@@ -46,6 +46,14 @@ function assetHash(name: string) {
     .digest("hex");
 }
 
+function requireSeparateCharacters(css: string) {
+  const rules = css.match(/[^{}]*\{[^{}]*font-variant-ligatures:none[^{}]*\}/g) ?? [];
+  const isKept = (rule: string) => !/[;{]font:/.test(rule);
+  if (rules.length === 0 || !rules.every(isKept)) {
+    throw new Error("The built styles let the font join characters such as -> into one sign");
+  }
+}
+
 async function verifyProductionKeepsAddressesPrivate() {
   const directory = mkdtempSync(join(tmpdir(), "status-production-"));
   const probe = "https://internal-probe.example.net/health";
@@ -109,6 +117,7 @@ const exampleManifest = manifest();
 const exampleLogoHash = assetHash("logo-light.svg");
 requireMarker(exampleOutput, "example service");
 requireMarker(exampleOutput, "public-api");
+requireSeparateCharacters(exampleOutput);
 rejectMarkers(exampleOutput, ["northwind cloud", "edge-gateway", "europe/london"]);
 
 await build(secondConfig);
