@@ -330,6 +330,23 @@ describe("subscription API", () => {
     expect(oversized.status).toBe(413);
   });
 
+  test("unsubscribes when a mail app sends the standard one-click post", async () => {
+    const { app, repository, service } = subscriptionApp(false);
+    await service.requestSubscription("person@example.com");
+    await service.confirm(repository.confirmationOutbox[0].token);
+    const active = Array.from(repository.records.values())[0];
+    const token = await service.createUnsubscribeToken(active.emailKey);
+    const response = await app.handle(
+      new Request(`http://localhost/api/v1/subscriptions/unsubscribe?token=${token}`, {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: "List-Unsubscribe=One-Click",
+      }),
+    );
+    expect(response.status).toBe(204);
+    expect(Array.from(repository.records.values())[0].status).toBe("unsubscribed");
+  });
+
   test("does not expose validity and reports unavailable lifecycle storage", async () => {
     const app = createApp({ requestId: () => "request-test-0001" });
     const response = await app.handle(
