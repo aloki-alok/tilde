@@ -20,7 +20,7 @@ The same canonical validator also runs when the web application loads build data
 
 `examples/.env.example` is a variable reference. The repository does not currently provide a command that copies or validates an environment file.
 
-`doctor` checks environment variables named by `environment` secret references in site configuration. The generated template uses `UPTIME_KUMA_CONNECTION`; SMTP and Resend sites may choose another variable name. It checks presence only and does not connect to a provider. AWS Secrets Manager references are not resolved by the current command.
+`doctor` checks environment variables named by `environment` secret references in site configuration. An `uptime-kuma` source, SMTP and Resend each name their own variable. It checks presence only and does not connect to a provider. AWS Secrets Manager references are not resolved by the current command.
 
 ## Site fields
 
@@ -56,14 +56,19 @@ The same canonical validator also runs when the web application loads build data
 - `staleAfterSeconds` is an integer from 60 through 900 and must be at least twice the poll interval.
 - Each monitoring `sourceId` is unique.
 - `fixture` sources are allowed only in example mode.
+- An `https` source checks one public address. It needs `url`. `timeoutMs`, `intervalSeconds`, `acceptedStatus` and `confirmRetries` are optional. The defaults accept any 200 to 299 answer within 10 seconds and check again once before a failure counts. Redirects are followed.
 - An `uptime-kuma` source contains a managed secret reference. The AWS publisher resolves one Secrets Manager secret, validates the private export, and retains the last valid public snapshot when Kuma is unavailable.
-- Each component has a unique `componentId`, a public name and group, a valid `sourceId`, a source-specific `monitorRef`, and a `showLatency` choice.
+- Each component has a unique `componentId`, a public name and group, a valid `sourceId`, a `monitorRef`, and a `showLatency` choice.
 - `icon` is optional: one to three ASCII characters beside the name, such as `{ }`, `>_` or `</>`.
+- `monitorRef` names the monitor inside the source: the monitor ID for Uptime Kuma, or the `componentId` for `https`.
+- `retention.dailyDays` is optional: how many days of history the monitor keeps. The default is 360, and the lowest value is 90.
 - A source and monitor reference pair may map to only one public component.
 
-Never place a monitor URL, API token, SMTP password, AWS key, or subscriber address in this JSON file. Store only a secret provider and reference.
+Keep secrets out of this file: no address with a key in it, API token, SMTP password, AWS key, or subscriber address in this JSON file. Store only a secret provider and reference.
 
 ### Subscriptions
+
+`disabledReason` is a short note for whoever reads the file. Visitors never see it.
 
 Keep delivery disabled until the selected provider and persistence path pass a canary:
 

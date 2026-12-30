@@ -40,25 +40,19 @@
     "staleAfterSeconds": 120,
     "sources": [
       {
-        "sourceId": "primary",
-        "adapter": "uptime-kuma",
-        "connection": {
-          "provider": "environment",
-          "reference": "UPTIME_KUMA_CONNECTION"
-        }
+        "sourceId": "website",
+        "adapter": "https",
+        "url": "https://example.test"
       }
-    ],
-    "retention": {
-      "dailyDays": 360
-    }
+    ]
   },
   "components": [
     {
       "componentId": "website",
       "name": "Website",
       "group": "Services",
-      "sourceId": "primary",
-      "monitorRef": "CHANGE_ME",
+      "sourceId": "website",
+      "monitorRef": "website",
       "showLatency": true,
       "icon": "</>"
     }

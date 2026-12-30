@@ -42,6 +42,15 @@ describe("doctor", () => {
     const destination = resolve(temporaryDirectory(), "site");
     initSite(destination);
     const sitePath = resolve(destination, "status.config.json");
+    const config = JSON.parse(readFileSync(sitePath, "utf8"));
+    config.monitoring.sources = [
+      {
+        sourceId: "website",
+        adapter: "uptime-kuma",
+        connection: { provider: "environment", reference: "UPTIME_KUMA_CONNECTION" },
+      },
+    ];
+    writeFileSync(sitePath, JSON.stringify(config));
     const passing = doctorSite({
       sitePath,
       bunVersion: "1.3.14",

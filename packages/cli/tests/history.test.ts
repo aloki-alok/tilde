@@ -22,7 +22,14 @@ function setup() {
   initSite(siteDirectory);
   const sitePath = resolve(siteDirectory, "status.config.json");
   const config = JSON.parse(readFileSync(sitePath, "utf8"));
-  config.components[0].monitorRef = "11";
+  config.monitoring.sources = [
+    {
+      sourceId: "primary",
+      adapter: "uptime-kuma",
+      connection: { provider: "environment", reference: "UPTIME_KUMA_CONNECTION" },
+    },
+  ];
+  Object.assign(config.components[0], { sourceId: "primary", monitorRef: "11" });
   writeFileSync(sitePath, JSON.stringify(config));
 
   const artifactPath = resolve(directory, "kuma-backup.sqlite");
