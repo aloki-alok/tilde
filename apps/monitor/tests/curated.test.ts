@@ -196,4 +196,31 @@ describe("curated notices", () => {
     expect((ended.recentEvents[0] as Maintenance).state).toBe("completed");
     expect(validateStatusSnapshot(ended)).toBe(true);
   });
+
+  test("removing a service hides it from past notices instead of stopping the page", () => {
+    const [first] = site.components;
+    const second = { ...first, componentId: "old-search", monitorRef: "monitor-2" };
+    const before = { ...site, components: [first, second] };
+    const database = new Database(":memory:");
+    const old = new CuratedStore(database, before);
+    old.save(
+      "incident",
+      { ...incident, slug: "only-old", affectedComponents: ["old-search"] },
+      null,
+      "a",
+      "open",
+    );
+    old.save(
+      "incident",
+      { ...incident, slug: "both", affectedComponents: [component, "old-search"] },
+      null,
+      "a",
+      "open",
+    );
+
+    const now = new CuratedStore(database, site).all().incidents;
+    expect(now.map((event) => [event.slug, event.affectedComponents])).toEqual([
+      ["both", [component]],
+    ]);
+  });
 });

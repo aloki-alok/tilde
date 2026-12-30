@@ -43,6 +43,9 @@ It takes up to a minute. If it takes longer, look for `page.build_failed` or `pu
 
 ## Emails do not arrive
 
+Email problems never stop the page.
+
+- `mail.stopped`: a variable from [Amazon SES](ses.md) is missing or wrong. The line above it names the variable.
 - `mail.worker_failed`: a send failed. Check the sender, the region, and whether the account is still in the SES sandbox.
 - `mail.feedback_failed`: the feedback queue cannot be read.
 

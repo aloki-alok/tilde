@@ -6,7 +6,8 @@ The container now serves the page too. The separate build and the copy of `curre
 
 1. Stop the old monitor.
 2. Copy its `monitor.db`, `monitor.db-wal` and `monitor.db-shm` files into `my-status/data/`, in the folder that holds your `status.config.json`.
-3. Start the container as in [Run your status page](README.md).
+3. Give the folder to your own user with `sudo chown -R "$(id -u):$(id -g)" my-status`. The old container used another user, and the new one writes as the folder's owner.
+4. Start the container as in [Run your status page](README.md).
 
 To keep the page on a static host, build the image with `docker build --target monitor .`. It works as the old image did.
 

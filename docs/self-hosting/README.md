@@ -9,7 +9,7 @@ Run it on a different server from your product, so the page still answers during
 1. Start the container.
 
    ```sh
-   docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/uptime-status
+   mkdir -p my-status && docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/uptime-status
    ```
 
 2. Open `http://localhost:8080`. The starter page checks `https://example.com`.
@@ -29,6 +29,8 @@ Point a DNS record at the server, then put any HTTPS proxy in front of port 8080
 ```sh
 caddy reverse-proxy --from status.example.com --to localhost:8080
 ```
+
+Then close port 8080 to the internet, so every visitor comes through the proxy: run `docker rm -f status`, and start it again with `-p 127.0.0.1:8080:8080`.
 
 ## Post an incident
 

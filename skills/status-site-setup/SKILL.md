@@ -9,7 +9,7 @@ A site is one folder: `status.config.json` plus its logo files. It lives in its 
 
 1. **List the services.** Read the product's docs, site and health endpoints. Name each service the way a customer says it. Group them by what a customer uses. Done when each service has a public name, a group and one HTTPS address that answers without a login.
 2. **Show the person the list and wait for a yes.** Ask for the status page's hostname and the logo file in the same message. Names and groups are public. Supplier names, internal hosts and team names stay out of them.
-3. **Create the site.** Run `docker run -d --name status -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/uptime-status`. It writes a starter site to `my-status` and serves it at `http://localhost:8080`. Done when that page loads.
+3. **Create the site.** Run `mkdir -p my-status && docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/uptime-status`. It writes a starter site to `my-status` and serves it at `http://localhost:8080`. Done when that page loads.
 4. **Fill in the config.** The [configuration guide](https://github.com/aloki-alok/uptime-status/blob/main/docs/self-hosting/configuration.md) explains each field, and there is a [full example](https://github.com/aloki-alok/uptime-status/blob/main/examples/status.config.json). Replace every starter value: the names, `siteId`, `domains.primary`, `brand.homeUrl`, and the files in `assets/`. Keep `subscriptions.enabled` false until email delivery is set up.
    - Services: one `https` source per address, and one component that points at it. Use the same id for `sourceId`, `componentId` and `monitorRef`.
 

@@ -58,12 +58,15 @@ describe("site handler", () => {
     for (const path of ["/%2e%2e/monitor.db", "/..%2fmonitor.db", "/assets/..%2f..%2fmonitor.db"]) {
       expect((await get(path)).status).toBe(404);
     }
-    expect((await get("/%E0%A4%A")).status).toBe(404);
+    for (const path of ["/%E0%A4%A", "/%00", `/${"a".repeat(5000)}`]) {
+      expect((await get(path)).status).toBe(404);
+    }
   });
 
   test("never redirects to another site", async () => {
     const response = await site()("//history");
-    expect(response.headers.get("location") ?? "").not.toStartWith("//");
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("/history/");
   });
 
   test("blocks inline code and framing on every answer", async () => {

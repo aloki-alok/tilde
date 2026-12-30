@@ -5,10 +5,15 @@ import type { SiteConfig } from "@uptime-status/domain";
 import { MonitorStore } from "@uptime-status/monitor";
 import { createMonitorApp } from "@uptime-status/monitor-app/app";
 import { createFilesystemSink } from "@uptime-status/monitor-app/sink";
-import { forwardToMailService, startMailService } from "./mail-service";
+import { createMailService, startMailProcess } from "./mail-service";
 import { createPageBuilds } from "./page-builds";
 import { openSiteFolder } from "./site-folder";
 import { createSiteHandler } from "./site-handler";
+import { visitorAddress } from "./visitor-address";
+
+const MAIL_PORT = 3001;
+const MAIL_RESTART_MS = 30_000;
+const BUILD_LIMIT_MS = 120_000;
 
 type Paths = ReturnType<typeof sitePaths>;
 
@@ -29,7 +34,13 @@ function log(line: Record<string, unknown>) {
 }
 
 const quietBuild: BuildRunner = async ({ command, cwd, environment }) => {
-  const child = Bun.spawn(command, { cwd, env: environment, stdout: "pipe", stderr: "pipe" });
+  const child = Bun.spawn(command, {
+    cwd,
+    env: environment,
+    stdout: "pipe",
+    stderr: "pipe",
+    timeout: BUILD_LIMIT_MS,
+  });
   const [output, errors, exitCode] = await Promise.all([
     new Response(child.stdout).text(),
     new Response(child.stderr).text(),
@@ -75,8 +86,20 @@ function startMonitor(site: SiteConfig, paths: Paths) {
   return { monitor, pages };
 }
 
+function mailEnvironment(site: SiteConfig, paths: Paths) {
+  return {
+    STATUS_PUBLIC_BASE_URL: `https://${site.domains.primary}`,
+    ...process.env,
+    STATUS_SITE_CONFIG: paths.config,
+    STATUS_SITE_ROOT: paths.folder,
+    STATUS_DATABASE: paths.database,
+    HOST: "127.0.0.1",
+    PORT: String(MAIL_PORT),
+  };
+}
+
 async function main() {
-  const paths = sitePaths(resolve(process.argv[2] ?? "status-site"));
+  const paths = sitePaths(resolve(process.argv[2] ?? "my-status"));
   const port = Number(process.env.PORT ?? 8080);
   const { site, isNew } = openSiteFolder(paths.folder);
   if (isNew) console.log("Wrote a starter site. Edit status.config.json, then restart.");
@@ -90,25 +113,23 @@ async function main() {
   monitor.start();
 
   const mail = site.subscriptions.enabled
-    ? startMailService({
-        site,
-        siteFolder: paths.folder,
-        sitePath: paths.config,
-        databasePath: paths.database,
-        onExit: (exitCode) => process.exit(exitCode),
+    ? createMailService({
+        start: (onExit) => startMailProcess(mailEnvironment(site, paths), onExit),
+        restartAfterMs: MAIL_RESTART_MS,
+        port: MAIL_PORT,
+        log,
       })
     : null;
 
   const server = Bun.serve({
     port,
     fetch(request, bunServer) {
-      const visitorAddress = bunServer.requestIP(request)?.address ?? "";
+      const connection = bunServer.requestIP(request)?.address ?? "";
+      const visitor = visitorAddress(connection, request.headers.get("x-forwarded-for"));
       const handle = createSiteHandler({
         pageDirectory: () => pages.current() ?? firstPage,
         snapshotPath: paths.snapshot,
-        forwardApi: mail
-          ? (forwarded) => forwardToMailService(forwarded, visitorAddress)
-          : undefined,
+        forwardApi: mail ? (forwarded) => mail.forward(forwarded, visitor) : undefined,
       });
       return handle(request);
     },

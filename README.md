@@ -17,7 +17,7 @@ You can tell what is going on from across the room. A healthy page has a big slo
 ## Start it
 
 ```sh
-docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/uptime-status
+mkdir -p my-status && docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/uptime-status
 ```
 
 Open `http://localhost:8080`. That is the whole install: it checks your services, keeps their history and serves the page, on Intel and ARM servers.

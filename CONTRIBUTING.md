@@ -19,7 +19,6 @@ CSS is formatted and linted by Biome. The CSS override disables two rules delibe
 
 - `packages/status-contract/src` owns portable schemas, state rules, and validation. It must not know about AWS, databases, Elysia, Astro, or SES.
 - `apps` compose domain behavior for a runtime or user interface.
-- Infrastructure packages translate validated inputs into provider plans. They do not weaken domain rules.
 - Source adapters translate one external system and storage format into a normalized contract. They never write the source database.
 - Delivery adapters accept the provider-neutral mail model. Templates do not call SES directly.
 - A site repository contains identity, assets, mappings, and environment references. It does not fork reusable platform logic.

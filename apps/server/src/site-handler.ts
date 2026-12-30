@@ -19,9 +19,12 @@ function answer(body: BodyInit | null, status: number, headers: Record<string, s
   return new Response(body, { status, headers: { ...SECURITY_HEADERS, ...headers } });
 }
 
+const LONGEST_PATH = 1024;
+
 function decodedPath(pathname: string) {
   try {
-    return decodeURIComponent(pathname);
+    const path = decodeURIComponent(pathname);
+    return path.includes("\0") || path.length > LONGEST_PATH ? null : path;
   } catch {
     return null;
   }

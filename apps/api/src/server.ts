@@ -124,7 +124,7 @@ async function consumeFeedback() {
 
 const port = Number(Bun.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT is invalid");
-app.listen({ hostname: "0.0.0.0", port });
+app.listen({ hostname: Bun.env.HOST ?? "0.0.0.0", port });
 setInterval(deliver, 15_000);
 setInterval(consumeFeedback, 30_000);
 void deliver();

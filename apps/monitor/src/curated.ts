@@ -45,17 +45,23 @@ const SCHEMA = `
   );
 `;
 
-function parseEvent(row: StoredRow, site: SiteConfig): CuratedEvent {
-  const event: unknown = JSON.parse(row.body);
+function withCurrentServices(event: CuratedEvent, slugs: Set<string>): CuratedEvent | null {
+  const affectedComponents = event.affectedComponents.filter((slug) => slugs.has(slug));
+  return affectedComponents.length > 0 ? { ...event, affectedComponents } : null;
+}
+
+function parseEvent(row: StoredRow, site: SiteConfig): CuratedEvent | null {
   const slugs = new Set(site.components.map((component) => component.componentId));
+  const event = withCurrentServices(JSON.parse(row.body) as CuratedEvent, slugs);
+  if (!event) return null;
   const valid =
     row.kind === "incident"
       ? validateIncident(event, slugs, (event as Incident).state !== "resolved")
       : validateMaintenance(event, slugs);
-  if (!valid || (event as CuratedEvent).revision !== row.revision) {
-    throw new Error(`Stored ${row.kind} ${String((event as CuratedEvent)?.slug)} is invalid`);
+  if (!valid || event.revision !== row.revision) {
+    throw new Error(`Stored ${row.kind} ${event.slug} is invalid`);
   }
-  return event as CuratedEvent;
+  return event;
 }
 
 export class CuratedStore {
@@ -78,7 +84,10 @@ export class CuratedStore {
     const rows = this.db
       .query("SELECT kind, body, revision FROM curated_events ORDER BY updated_at DESC")
       .all() as StoredRow[];
-    const events = rows.map((row) => ({ kind: row.kind, event: parseEvent(row, this.site) }));
+    const events = rows.flatMap((row) => {
+      const event = parseEvent(row, this.site);
+      return event ? [{ kind: row.kind, event }] : [];
+    });
     return {
       incidents: events
         .filter((item) => item.kind === "incident")

@@ -23,7 +23,8 @@ wait_for_page "My service"
 curl -fs "http://localhost:$port/current.json" | grep -q '"schemaVersion":"1.0.0"'
 test "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/data/monitor.db")" = 404
 docker exec "$name" status incident list | grep -q "No incidents"
-echo "A new folder becomes a running page"
+test "$(stat -c %u "$folder/new/status.config.json")" = "$(id -u)"
+echo "A new folder becomes a running page, and its files belong to you"
 
 docker exec "$name" sed -i 's/"displayName": "My service"/"displayName": "Acme"/' /status/status.config.json
 docker stop "$name" >/dev/null

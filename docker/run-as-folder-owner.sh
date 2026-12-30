@@ -1,7 +1,11 @@
 #!/bin/sh
 set -eu
 
-if [ "$(id -u)" != "0" ]; then
+is_rootless() {
+  ! grep -Eq "^ *0 +0 +4294967295$" /proc/self/uid_map
+}
+
+if [ "$(id -u)" != "0" ] || is_rootless; then
   exec "$@"
 fi
 
