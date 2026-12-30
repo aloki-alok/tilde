@@ -19,6 +19,7 @@ const firstServices = (snapshot: StatusSnapshot, count: number) => ({
 });
 
 const outage = previewStatus(site, "outage").snapshot;
+const degraded = previewStatus(site, "degraded").snapshot;
 const healthy = previewStatus(site, "operational").snapshot;
 const [incident] = outage.activeIncidents;
 const resolved: StatusSnapshot["recentEvents"][number] = {
@@ -38,7 +39,7 @@ const resolved: StatusSnapshot["recentEvents"][number] = {
   ],
 };
 
-export const outageRows = inSection(renderServices(firstServices(outage, 3), view, true));
+export const degradedRows = inSection(renderServices(firstServices(degraded, 3), view, true));
 export const outageNotice = inSection(
   renderNotices(
     { ...outage, activeIncidents: [{ ...incident, updates: incident.updates.slice(0, 1) }] },

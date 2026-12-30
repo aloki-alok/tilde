@@ -4,7 +4,7 @@ import Step from "../components/Step.astro";
 import Page from "../layouts/Page.astro";
 import { COMPARED_ON, comparison } from "../lib/comparison";
 import { DESCRIPTION, GUIDE, prompts, PUBLISHING, QUICK_START, questions, REPOSITORY, TITLE } from "../lib/copy";
-import { ninetyDays, outageMail, outageNotice, outageRows, record } from "../lib/story";
+import { ninetyDays, outageMail, outageNotice, degradedRows, record } from "../lib/story";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -26,6 +26,7 @@ const structuredData = {
 ---
 
 <Page title={TITLE} {structuredData}>
+  <main>
   <div class="band opening" data-look="operational" data-stage>
     <div class="hero">
       <canvas aria-hidden="true" data-hero="operational"></canvas>
@@ -51,15 +52,14 @@ const structuredData = {
     </div>
   </div>
 
-  <main>
-    <Step look="outage" time="09:19" title="Your API stops answering">
-      <p>The monitor checks once more to be sure. Then the page turns red and names the service. Nobody on your team has touched it yet.</p>
-      <div class="hero small"><canvas aria-hidden="true" data-hero="outage"></canvas></div>
-      <p class="page-headline">There is an outage on Public API</p>
-      <div data-days set:html={outageRows} />
+    <Step look="degraded" time="09:19" title="Your API stops answering">
+      <p>The monitor checks once more to be sure. Then the page turns amber and names the service. Nobody on your team has touched it yet. After ten minutes, the page calls it an outage by itself.</p>
+      <div class="hero small"><canvas aria-hidden="true" data-hero="degraded"></canvas></div>
+      <p class="page-headline">Public API is degraded</p>
+      <div data-days set:html={degradedRows} />
     </Step>
 
-    <Step look="outage" time="09:22" title="You tell people what is going on" joined>
+    <Step look="outage" time="09:22" title="You tell people, and the page turns red">
       <p>Answer a few short questions on the server, check the preview, and type PUBLISH. The update goes on the page, and by email if you want it to.</p>
       <div class="pair">
         <div>
@@ -71,16 +71,16 @@ const structuredData = {
     </Step>
 
     <Step look="operational" time="10:19" title="It's fixed, and the record stays">
-      <p>Every incident keeps its whole timeline. It opens on the same page and has its own link, so support can paste it in a reply.</p>
+      <p>Each incident keeps its whole timeline. It opens on the same page and has its own link, so support can paste it in a reply.</p>
       <div class="record" set:html={record} />
     </Step>
 
-    <Step look="operational" time="90 days" title="People can see how often it happens" joined>
+    <Step look="operational" note="90 days" title="People can see how often it happens" joined>
       <p>One character is one day. Point at a day, tap it, or use the arrow keys.</p>
       <div data-days set:html={ninetyDays} />
     </Step>
 
-    <Step look="maintenance" time="Next" title="Let your coding agent set it up">
+    <Step look="maintenance" note="Next" title="Let your coding agent set it up">
       <p>The repo comes with skills for Claude Code, Codex and other agents. The agent drafts an incident, and a person publishes it.</p>
       <ul class="prompts">{prompts.map((prompt) => <li>{prompt}</li>)}</ul>
       <p>Prefer to do it by hand? This starts the example page on your computer. You need <a href="https://bun.sh">Bun</a>.</p>

@@ -35,7 +35,7 @@ export const comparison = [
     name: "Uptime Kuma",
     source: "https://github.com/louislam/uptime-kuma",
     page: "An app on your server",
-    email: "Not yet",
+    email: "No",
     license: "MIT",
   },
   {

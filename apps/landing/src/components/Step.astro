@@ -1,13 +1,13 @@
 ---
 import { LOOKS, type LookName } from "@uptime-status/look";
 
-type Props = { look: LookName; time: string; title: string; joined?: boolean };
-const { look, time, title, joined = false } = Astro.props;
+type Props = { look: LookName; time?: string; note?: string; title: string; joined?: boolean };
+const { look, time, note, title, joined = false } = Astro.props;
 ---
 
 <section class:list={["band", "step", { joined }]} data-look={look}>
   <div class="page">
-    <p class="step-time">{time}<span class="visually-hidden">, {LOOKS[look].label}</span></p>
+    <p class="step-time">{note}{time && <>{time}<span class="visually-hidden">, {LOOKS[look].label}</span></>}</p>
     <div class="step-body">
       <h2>{title}</h2>
       <slot />

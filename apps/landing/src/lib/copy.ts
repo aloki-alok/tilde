@@ -2,7 +2,7 @@ export const REPOSITORY = "https://github.com/aloki-alok/uptime-status";
 export const GUIDE = `${REPOSITORY}/blob/main/docs/self-hosting/README.md`;
 export const TITLE = "uptime-status: an open source status page you host yourself";
 export const DESCRIPTION =
-  "A free, self-hosted status page drawn in text characters. It checks your services, shows 90 days of uptime, and emails people when something breaks.";
+  "A free, self-hosted status page drawn in text characters. It checks your services, shows 90 days of uptime, and emails your updates to people who sign up.";
 
 export const questions = [
   {
@@ -23,12 +23,12 @@ export const questions = [
   {
     question: "Can visitors get updates by email?",
     answer:
-      "Yes. They confirm their address first, and every email has an unsubscribe link. Delivery runs on Amazon SES, or on Cloudflare with Resend. You choose for each update whether it goes out by email.",
+      "Yes, through Amazon SES. They confirm their address first, and every update has an unsubscribe link. You choose for each update whether it goes out by email.",
   },
   {
     question: "What happens when the monitor stops?",
     answer:
-      "The page turns grey and says the data is late. It never keeps showing green on old checks.",
+      "The page turns grey and says the data is late. It does not keep showing green on old checks.",
   },
   {
     question: "Can I use my own colors and logo?",

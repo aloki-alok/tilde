@@ -21,11 +21,16 @@ test("the landing page loads clean, fits the screen and links to the source", as
 test("choosing a state repaints the opening", async ({ page }) => {
   await page.goto(address);
   const opening = page.locator("[data-stage]");
+  const art = () =>
+    opening.locator("canvas").evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL().length);
+  await page.getByRole("button", { name: "Pause animation" }).click();
+  const drawn = await art();
   const background = () => opening.evaluate((element) => getComputedStyle(element).backgroundColor);
   const before = await background();
   await page.getByRole("radio", { name: "Outage" }).check();
   await expect(opening).toHaveAttribute("data-look", "outage");
   await expect.poll(background).not.toBe(before);
+  await expect.poll(art).not.toBe(drawn);
 });
 
 test("search engines and agents get one address and valid data", async ({ page, request }) => {
