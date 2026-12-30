@@ -6,7 +6,7 @@ import {
   type StatusSnapshot,
   validateSiteConfig,
   validateStatusSnapshot,
-} from "@uptime-status/domain";
+} from "@tilde/domain";
 
 const defaultSitePath = resolve(process.cwd(), "../../examples/status.config.json");
 

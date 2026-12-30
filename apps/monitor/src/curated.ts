@@ -5,7 +5,7 @@ import {
   type SiteConfig,
   validateIncident,
   validateMaintenance,
-} from "@uptime-status/domain";
+} from "@tilde/domain";
 
 export type CuratedKind = "incident" | "maintenance";
 export type CuratedEvent = Incident | Maintenance;

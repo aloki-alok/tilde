@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { validateHistoryImportBundle } from "@uptime-status/domain";
+import { validateHistoryImportBundle } from "@tilde/domain";
 import { initSite } from "../src/commands";
 import { inspectHistory } from "../src/history";
 
@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 function setup() {
-  const directory = mkdtempSync(resolve(tmpdir(), "uptime-status-history-cli-"));
+  const directory = mkdtempSync(resolve(tmpdir(), "tilde-history-cli-"));
   temporaryDirectories.push(directory);
   const siteDirectory = resolve(directory, "site");
   initSite(siteDirectory);

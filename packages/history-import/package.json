@@ -1,5 +1,5 @@
 {
-  "name": "@uptime-status/history-import",
+  "name": "@tilde/history-import",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,8 +7,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@uptime-status/domain": "workspace:*",
-    "@uptime-status/monitor": "workspace:*",
-    "@uptime-status/uptime-math": "workspace:*"
+    "@tilde/domain": "workspace:*",
+    "@tilde/monitor": "workspace:*",
+    "@tilde/uptime-math": "workspace:*"
   }
 }

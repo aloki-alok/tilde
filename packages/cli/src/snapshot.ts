@@ -1,10 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { SiteConfig } from "@uptime-status/domain";
-import {
-  type ProbePublisherDependencies,
-  publishProbeSnapshot,
-} from "@uptime-status/snapshot/publisher";
+import type { SiteConfig } from "@tilde/domain";
+import { type ProbePublisherDependencies, publishProbeSnapshot } from "@tilde/snapshot/publisher";
 import { formatIssues, validateSiteFile } from "./commands";
 
 type SnapshotProbeOptions = {

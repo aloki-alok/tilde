@@ -1,6 +1,6 @@
 ---
 name: status-incident-write
-description: Write and prepare a public incident or maintenance update for an uptime-status page. Use when a service is failing or slow and customers should know, when an open incident needs its next update or is fixed, or when planned work needs a notice.
+description: Write and prepare a public incident or maintenance update for a Tilde page. Use when a service is failing or slow and customers should know, when an open incident needs its next update or is fixed, or when planned work needs a notice.
 ---
 
 # Write a status update

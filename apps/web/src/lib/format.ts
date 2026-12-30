@@ -1,4 +1,4 @@
-import { LOOKS, lookFor, plural } from "@uptime-status/look";
+import { LOOKS, lookFor, plural } from "@tilde/look";
 import type { Component, Day } from "./view";
 
 export function escapeHtml(value: string | number) {

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { basename, relative, resolve } from "node:path";
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
-import type { RenderedMail } from "@uptime-status/email";
+import type { RenderedMail } from "@tilde/email";
 
 export interface MailSender {
   send(mail: RenderedMail): Promise<string>;

@@ -1,10 +1,10 @@
 import { cpSync, mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { type BuildRunner, buildSite } from "@uptime-status/cli/commands";
-import type { SiteConfig } from "@uptime-status/domain";
-import { MonitorStore } from "@uptime-status/monitor";
-import { createMonitorApp } from "@uptime-status/monitor-app/app";
-import { createFilesystemSink } from "@uptime-status/monitor-app/sink";
+import { type BuildRunner, buildSite } from "@tilde/cli/commands";
+import type { SiteConfig } from "@tilde/domain";
+import { MonitorStore } from "@tilde/monitor";
+import { createMonitorApp } from "@tilde/monitor-app/app";
+import { createFilesystemSink } from "@tilde/monitor-app/sink";
 import { createMailService, startMailProcess } from "./mail-service";
 import { createPageBuilds } from "./page-builds";
 import { runWithLimit } from "./run-with-limit";

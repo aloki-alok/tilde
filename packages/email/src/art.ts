@@ -1,4 +1,4 @@
-import { flicker, INK, type LookName, WAVES, waveAt, waveCharacter } from "@uptime-status/look";
+import { flicker, INK, type LookName, WAVES, waveAt, waveCharacter } from "@tilde/look";
 import { MAIL_WORDS } from "./words";
 
 export type MailWord = keyof typeof MAIL_WORDS;

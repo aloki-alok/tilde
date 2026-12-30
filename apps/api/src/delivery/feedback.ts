@@ -1,5 +1,5 @@
 import { DeleteMessageCommand, ReceiveMessageCommand, SQSClient } from "@aws-sdk/client-sqs";
-import { normalizeEmail } from "@uptime-status/domain/subscription";
+import { normalizeEmail } from "@tilde/domain/subscription";
 import type { SubscriptionService } from "../subscriptions/service";
 import { emailKey } from "../subscriptions/tokens";
 

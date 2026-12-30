@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "uptime-status",
+      "name": "tilde",
       "devDependencies": {
         "@biomejs/biome": "2.5.12",
         "@playwright/test": "1.63.0",
@@ -12,109 +12,109 @@
       },
     },
     "apps/api": {
-      "name": "@uptime-status/api",
+      "name": "@tilde/api",
       "version": "0.1.0",
       "dependencies": {
         "@aws-sdk/client-sesv2": "^3.1131.0",
         "@aws-sdk/client-sqs": "^3.1131.0",
-        "@uptime-status/domain": "workspace:*",
-        "@uptime-status/email": "workspace:*",
-        "@uptime-status/look": "workspace:*",
+        "@tilde/domain": "workspace:*",
+        "@tilde/email": "workspace:*",
+        "@tilde/look": "workspace:*",
         "elysia": "1.4.30",
       },
     },
     "apps/monitor": {
-      "name": "@uptime-status/monitor-app",
+      "name": "@tilde/monitor-app",
       "version": "0.1.0",
       "dependencies": {
-        "@uptime-status/domain": "workspace:*",
-        "@uptime-status/monitor": "workspace:*",
-        "@uptime-status/snapshot": "workspace:*",
+        "@tilde/domain": "workspace:*",
+        "@tilde/monitor": "workspace:*",
+        "@tilde/snapshot": "workspace:*",
       },
     },
     "apps/server": {
-      "name": "@uptime-status/server",
+      "name": "@tilde/server",
       "version": "0.1.0",
       "dependencies": {
-        "@uptime-status/cli": "workspace:*",
-        "@uptime-status/domain": "workspace:*",
-        "@uptime-status/monitor": "workspace:*",
-        "@uptime-status/monitor-app": "workspace:*",
+        "@tilde/cli": "workspace:*",
+        "@tilde/domain": "workspace:*",
+        "@tilde/monitor": "workspace:*",
+        "@tilde/monitor-app": "workspace:*",
       },
     },
     "apps/web": {
-      "name": "@uptime-status/web",
+      "name": "@tilde/web",
       "version": "0.1.0",
       "dependencies": {
         "@astrojs/check": "0.9.10",
         "@fontsource/jetbrains-mono": "6.0.1",
-        "@uptime-status/domain": "workspace:*",
-        "@uptime-status/look": "workspace:*",
+        "@tilde/domain": "workspace:*",
+        "@tilde/look": "workspace:*",
         "astro": "7.3.1",
       },
     },
     "packages/cli": {
-      "name": "@uptime-status/cli",
+      "name": "@tilde/cli",
       "version": "0.1.0",
       "bin": {
-        "uptime-status": "./src/index.ts",
+        "tilde": "./src/index.ts",
       },
       "dependencies": {
         "@sinclair/typebox": "0.34.52",
-        "@uptime-status/domain": "workspace:*",
-        "@uptime-status/history-import": "workspace:*",
-        "@uptime-status/snapshot": "workspace:*",
+        "@tilde/domain": "workspace:*",
+        "@tilde/history-import": "workspace:*",
+        "@tilde/snapshot": "workspace:*",
       },
     },
     "packages/email": {
-      "name": "@uptime-status/email",
+      "name": "@tilde/email",
       "version": "0.1.0",
       "dependencies": {
-        "@uptime-status/domain": "workspace:*",
-        "@uptime-status/look": "workspace:*",
+        "@tilde/domain": "workspace:*",
+        "@tilde/look": "workspace:*",
       },
     },
     "packages/history-import": {
-      "name": "@uptime-status/history-import",
+      "name": "@tilde/history-import",
       "version": "0.1.0",
       "dependencies": {
-        "@uptime-status/domain": "workspace:*",
-        "@uptime-status/monitor": "workspace:*",
-        "@uptime-status/uptime-math": "workspace:*",
+        "@tilde/domain": "workspace:*",
+        "@tilde/monitor": "workspace:*",
+        "@tilde/uptime-math": "workspace:*",
       },
     },
     "packages/look": {
-      "name": "@uptime-status/look",
+      "name": "@tilde/look",
       "version": "0.1.0",
       "dependencies": {
-        "@uptime-status/domain": "workspace:*",
+        "@tilde/domain": "workspace:*",
       },
     },
     "packages/monitor": {
-      "name": "@uptime-status/monitor",
+      "name": "@tilde/monitor",
       "version": "0.1.0",
       "dependencies": {
-        "@uptime-status/uptime-math": "workspace:*",
+        "@tilde/uptime-math": "workspace:*",
       },
     },
     "packages/snapshot": {
-      "name": "@uptime-status/snapshot",
+      "name": "@tilde/snapshot",
       "version": "0.1.0",
       "dependencies": {
-        "@uptime-status/domain": "workspace:*",
-        "@uptime-status/monitor": "workspace:*",
-        "@uptime-status/uptime-math": "workspace:*",
+        "@tilde/domain": "workspace:*",
+        "@tilde/monitor": "workspace:*",
+        "@tilde/uptime-math": "workspace:*",
       },
     },
     "packages/status-contract": {
-      "name": "@uptime-status/domain",
+      "name": "@tilde/domain",
       "version": "0.1.0",
       "dependencies": {
         "@sinclair/typebox": "0.34.52",
       },
     },
     "packages/uptime-math": {
-      "name": "@uptime-status/uptime-math",
+      "name": "@tilde/uptime-math",
       "version": "0.1.0",
     },
   },
@@ -469,29 +469,29 @@
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "", {}, "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="],
 
-    "@uptime-status/api": ["@uptime-status/api@workspace:apps/api"],
+    "@tilde/api": ["@tilde/api@workspace:apps/api"],
 
-    "@uptime-status/cli": ["@uptime-status/cli@workspace:packages/cli"],
+    "@tilde/cli": ["@tilde/cli@workspace:packages/cli"],
 
-    "@uptime-status/domain": ["@uptime-status/domain@workspace:packages/status-contract"],
+    "@tilde/domain": ["@tilde/domain@workspace:packages/status-contract"],
 
-    "@uptime-status/email": ["@uptime-status/email@workspace:packages/email"],
+    "@tilde/email": ["@tilde/email@workspace:packages/email"],
 
-    "@uptime-status/history-import": ["@uptime-status/history-import@workspace:packages/history-import"],
+    "@tilde/history-import": ["@tilde/history-import@workspace:packages/history-import"],
 
-    "@uptime-status/look": ["@uptime-status/look@workspace:packages/look"],
+    "@tilde/look": ["@tilde/look@workspace:packages/look"],
 
-    "@uptime-status/monitor": ["@uptime-status/monitor@workspace:packages/monitor"],
+    "@tilde/monitor": ["@tilde/monitor@workspace:packages/monitor"],
 
-    "@uptime-status/monitor-app": ["@uptime-status/monitor-app@workspace:apps/monitor"],
+    "@tilde/monitor-app": ["@tilde/monitor-app@workspace:apps/monitor"],
 
-    "@uptime-status/server": ["@uptime-status/server@workspace:apps/server"],
+    "@tilde/server": ["@tilde/server@workspace:apps/server"],
 
-    "@uptime-status/snapshot": ["@uptime-status/snapshot@workspace:packages/snapshot"],
+    "@tilde/snapshot": ["@tilde/snapshot@workspace:packages/snapshot"],
 
-    "@uptime-status/uptime-math": ["@uptime-status/uptime-math@workspace:packages/uptime-math"],
+    "@tilde/uptime-math": ["@tilde/uptime-math@workspace:packages/uptime-math"],
 
-    "@uptime-status/web": ["@uptime-status/web@workspace:apps/web"],
+    "@tilde/web": ["@tilde/web@workspace:apps/web"],
 
     "@volar/kit": ["@volar/kit@2.4.28", "", { "dependencies": { "@volar/language-service": "2.4.28", "@volar/typescript": "2.4.28", "typesafe-path": "^0.2.2", "vscode-languageserver-textdocument": "^1.0.11", "vscode-uri": "^3.0.8" }, "peerDependencies": { "typescript": "*" } }, "sha512-cKX4vK9dtZvDRaAzeoUdaAJEew6IdxHNCRrdp5Kvcl6zZOqb6jTOfk3kXkIkG3T7oTFXguEMt5+9ptyqYR84Pg=="],
 

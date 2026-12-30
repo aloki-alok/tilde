@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { readFile } from "node:fs/promises";
-import { type SiteConfig, siteConfigIssues } from "@uptime-status/domain";
+import { type SiteConfig, siteConfigIssues } from "@tilde/domain";
 import { createApp } from "./app";
 import { SesFeedbackConsumer } from "./delivery/feedback";
 import { SesMailSender } from "./delivery/ses";
@@ -129,4 +129,4 @@ setInterval(deliver, 15_000);
 setInterval(consumeFeedback, 30_000);
 void deliver();
 void consumeFeedback();
-console.log(JSON.stringify({ event: "server.started", port, service: "uptime-status-api" }));
+console.log(JSON.stringify({ event: "server.started", port, service: "tilde-api" }));

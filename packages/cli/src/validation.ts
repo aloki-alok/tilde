@@ -1,4 +1,4 @@
-import { type SiteConfig, type SiteConfigIssue, siteConfigIssues } from "@uptime-status/domain";
+import { type SiteConfig, type SiteConfigIssue, siteConfigIssues } from "@tilde/domain";
 
 export type ValidationIssue = SiteConfigIssue | { kind: "json"; path: string; message: string };
 

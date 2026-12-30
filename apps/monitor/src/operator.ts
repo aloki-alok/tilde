@@ -1,11 +1,6 @@
 import { createInterface } from "node:readline/promises";
-import {
-  type Incident,
-  type Maintenance,
-  type SiteConfig,
-  siteConfigIssues,
-} from "@uptime-status/domain";
-import { MonitorStore } from "@uptime-status/monitor";
+import { type Incident, type Maintenance, type SiteConfig, siteConfigIssues } from "@tilde/domain";
+import { MonitorStore } from "@tilde/monitor";
 import { type CuratedEvent, type CuratedKind, CuratedStore } from "./curated";
 
 const HELP = `Usage: status <kind> <action> [slug]

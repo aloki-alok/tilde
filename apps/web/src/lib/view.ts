@@ -1,4 +1,4 @@
-import type { SiteConfig, StatusSnapshot } from "@uptime-status/domain";
+import type { SiteConfig, StatusSnapshot } from "@tilde/domain";
 
 export type SiteView = {
   locale: string;

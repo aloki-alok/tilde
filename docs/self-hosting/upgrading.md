@@ -1,5 +1,7 @@
 # Upgrade from an older version
 
+Tilde was called `uptime-status` until December 2026. Old GitHub links still work. Your config, data folder and `STATUS_` variables keep their names.
+
 ## Move to the one-container start
 
 The container now serves the page too. The separate build and the copy of `current.json` every minute are no longer needed.

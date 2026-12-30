@@ -1,8 +1,8 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { type Incident, type Maintenance, validateStatusSnapshot } from "@uptime-status/domain";
-import { MonitorStore } from "@uptime-status/monitor";
-import { buildSnapshotFromStore } from "@uptime-status/snapshot";
+import { type Incident, type Maintenance, validateStatusSnapshot } from "@tilde/domain";
+import { MonitorStore } from "@tilde/monitor";
+import { buildSnapshotFromStore } from "@tilde/snapshot";
 import { CuratedStore } from "../src/curated";
 import { testSite } from "./fixtures";
 

@@ -1,4 +1,4 @@
-import type { SubscriberStatus } from "@uptime-status/domain/subscription";
+import type { SubscriberStatus } from "@tilde/domain/subscription";
 
 export type SubscriberRecord = {
   siteId: string;

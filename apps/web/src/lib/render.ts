@@ -1,12 +1,5 @@
-import type { Incident, Maintenance, StatusSnapshot } from "@uptime-status/domain";
-import {
-  duration,
-  LOOK_NAMES,
-  LOOKS,
-  type LookName,
-  lookFor,
-  UPDATE_LABELS,
-} from "@uptime-status/look";
+import type { Incident, Maintenance, StatusSnapshot } from "@tilde/domain";
+import { duration, LOOK_NAMES, LOOKS, type LookName, lookFor, UPDATE_LABELS } from "@tilde/look";
 import { dayDetails, escapeHtml, formatDate, formatTime, uptimeLabel } from "./format";
 import type { Component, SiteView } from "./view";
 

@@ -1,4 +1,4 @@
-import { flicker, INK, WAVES, waveAt, waveCharacter } from "@uptime-status/look";
+import { flicker, INK, WAVES, waveAt, waveCharacter } from "@tilde/look";
 import { escapeHtml } from "../lib/format";
 import { required } from "./dom";
 

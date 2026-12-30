@@ -1,10 +1,5 @@
 import { join } from "node:path";
-import {
-  doctorSite,
-  fillSiteFolder,
-  formatIssues,
-  validateSiteFile,
-} from "@uptime-status/cli/commands";
+import { doctorSite, fillSiteFolder, formatIssues, validateSiteFile } from "@tilde/cli/commands";
 
 export function openSiteFolder(folder: string) {
   const isNew = fillSiteFolder(folder);

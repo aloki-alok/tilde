@@ -1,5 +1,5 @@
 {
-  "name": "@uptime-status/server",
+  "name": "@tilde/server",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,9 +9,9 @@
     "typecheck": "bunx tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@uptime-status/cli": "workspace:*",
-    "@uptime-status/domain": "workspace:*",
-    "@uptime-status/monitor": "workspace:*",
-    "@uptime-status/monitor-app": "workspace:*"
+    "@tilde/cli": "workspace:*",
+    "@tilde/domain": "workspace:*",
+    "@tilde/monitor": "workspace:*",
+    "@tilde/monitor-app": "workspace:*"
   }
 }

@@ -1,4 +1,4 @@
-# uptime-status
+# Tilde
 
 An open source status page you host yourself. It draws your status in text characters, and the whole page changes with it.
 
@@ -17,7 +17,7 @@ You can tell what is going on from across the room. A healthy page has a big slo
 ## Start it
 
 ```sh
-mkdir -p my-status && docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/uptime-status
+mkdir -p my-status && docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/tilde
 ```
 
 Open `http://localhost:8080`. That is the whole install: it checks your services, keeps their history and serves the page, on Intel and ARM servers.
@@ -63,7 +63,7 @@ The repo has skills for Claude Code, Codex and other agents that read `SKILL.md`
 Add them to your own project. This copies the two skill files, not the whole repo:
 
 ```sh
-npx skills add aloki-alok/uptime-status
+npx skills add aloki-alok/tilde
 ```
 
 The agent drafts an incident, and a person publishes it.
@@ -75,8 +75,8 @@ Each status site also serves `/llms.txt` and `/current.json`, so any agent can a
 You need [Bun](https://bun.sh) 1.3.14.
 
 ```sh
-git clone https://github.com/aloki-alok/uptime-status
-cd uptime-status
+git clone https://github.com/aloki-alok/tilde
+cd tilde
 bun install --frozen-lockfile
 bun run dev
 ```

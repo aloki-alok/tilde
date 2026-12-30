@@ -1,11 +1,7 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import {
-  PUBLIC_HISTORY_WINDOW_DAYS,
-  type SiteConfig,
-  validateStatusSnapshot,
-} from "@uptime-status/domain";
-import { MonitorStore, ROLLUP_VERSION } from "@uptime-status/monitor";
+import { PUBLIC_HISTORY_WINDOW_DAYS, type SiteConfig, validateStatusSnapshot } from "@tilde/domain";
+import { MonitorStore, ROLLUP_VERSION } from "@tilde/monitor";
 import { buildSnapshotFromStore } from "../src/store-publisher";
 
 function newStore() {

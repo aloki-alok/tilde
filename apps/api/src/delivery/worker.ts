@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { Incident, Maintenance, SiteConfig } from "@uptime-status/domain";
-import { renderStatusMail } from "@uptime-status/email";
-import { UPDATE_LABELS } from "@uptime-status/look";
+import type { Incident, Maintenance, SiteConfig } from "@tilde/domain";
+import { renderStatusMail } from "@tilde/email";
+import { UPDATE_LABELS } from "@tilde/look";
 import type { SubscriptionService } from "../subscriptions/service";
 import type { SqliteSubscriptionRepository } from "../subscriptions/sqlite-repository";
 import type { MailSender } from "./ses";

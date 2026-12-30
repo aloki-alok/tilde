@@ -9,7 +9,7 @@ Run it on a different server from your product, so the page still answers during
 1. Start the container.
 
    ```sh
-   mkdir -p my-status && docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/uptime-status
+   mkdir -p my-status && docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/tilde
    ```
 
 2. Open `http://localhost:8080`. The starter page checks `https://example.com`.
@@ -43,7 +43,7 @@ It asks short questions, shows a preview, and publishes after you type `PUBLISH`
 ## Update it
 
 ```sh
-docker pull ghcr.io/aloki-alok/uptime-status
+docker pull ghcr.io/aloki-alok/tilde
 docker rm -f status
 ```
 

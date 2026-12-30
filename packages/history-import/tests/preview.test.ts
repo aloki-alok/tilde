@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createHistoryImportBundle } from "@uptime-status/domain";
+import { createHistoryImportBundle } from "@tilde/domain";
 import { previewHistoryImport } from "../src/preview";
 
 const bundle = createHistoryImportBundle({

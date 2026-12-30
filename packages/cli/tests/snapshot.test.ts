@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { type StatusSnapshot, validateStatusSnapshot } from "@uptime-status/domain/snapshot";
+import { type StatusSnapshot, validateStatusSnapshot } from "@tilde/domain/snapshot";
 import { createProbeSnapshot } from "../src/snapshot";
 
 const temporaryDirectories: string[] = [];
@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function setup() {
-  const directory = mkdtempSync(resolve(tmpdir(), "uptime-status-probe-"));
+  const directory = mkdtempSync(resolve(tmpdir(), "tilde-probe-"));
   temporaryDirectories.push(directory);
   const sitePath = resolve(directory, "status.config.json");
   const outputPath = resolve(directory, "current.json");

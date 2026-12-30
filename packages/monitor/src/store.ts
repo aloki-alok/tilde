@@ -1,12 +1,9 @@
-// SQLite-backed store for live-probed checks and their daily rollups.
-// Rollup arithmetic is never done here: it is delegated to @uptime-status/uptime-math
-// so a day computed from an import and a day computed from our own probes agree exactly.
 import { Database } from "bun:sqlite";
 import {
   rollUpDay as computeRollUpDay,
   confirmedDownIntervals,
   type UptimeCheckRow,
-} from "@uptime-status/uptime-math";
+} from "@tilde/uptime-math";
 
 export const ROLLUP_VERSION = 1;
 

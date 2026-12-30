@@ -7,7 +7,7 @@ import { buildSite, doctorSite, fillSiteFolder, initSite } from "../src/commands
 const temporaryDirectories: string[] = [];
 
 function temporaryDirectory() {
-  const directory = mkdtempSync(resolve(tmpdir(), "uptime-status-cli-"));
+  const directory = mkdtempSync(resolve(tmpdir(), "tilde-cli-"));
   temporaryDirectories.push(directory);
   return directory;
 }

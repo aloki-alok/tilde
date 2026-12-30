@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
-import type { Incident, SiteConfig } from "@uptime-status/domain";
-import type { RenderedMail } from "@uptime-status/email";
+import type { Incident, SiteConfig } from "@tilde/domain";
+import type { RenderedMail } from "@tilde/email";
 import { CuratedStore } from "../../../monitor/src/curated";
 import { testSite } from "../../../monitor/tests/fixtures";
 import { SqliteNotificationRepository } from "../../src/delivery/sqlite-notifications";

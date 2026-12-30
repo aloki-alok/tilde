@@ -2,9 +2,9 @@ import { Elysia } from "elysia";
 import type { SubscriptionService } from "./subscriptions/service";
 import { parseConfirmationToken } from "./subscriptions/tokens";
 
-const UNSUBSCRIBE_COOKIE = "uptime_status_unsubscribe";
+const UNSUBSCRIBE_COOKIE = "tilde_unsubscribe";
 const UNSUBSCRIBE_PATH = "/api/v1/subscriptions/unsubscribe";
-const CONFIRMATION_COOKIE = "uptime_status_confirmation";
+const CONFIRMATION_COOKIE = "tilde_confirmation";
 const CONFIRMATION_PATH = "/api/v1/subscriptions/confirm";
 const encoder = new TextEncoder();
 
@@ -70,7 +70,7 @@ function confirmationCookie(token: string, maxAge: number) {
 
 export function createApp(dependencies: AppDependencies = {}) {
   const requestId = dependencies.requestId ?? (() => crypto.randomUUID());
-  return new Elysia({ name: "uptime-status-api" })
+  return new Elysia({ name: "tilde-api" })
     .get("/healthz", () => ({ status: "ok" as const }))
     .get("/readyz", () => ({ status: "ready" as const }))
     .post("/api/v1/subscriptions", async ({ body, request }) => {

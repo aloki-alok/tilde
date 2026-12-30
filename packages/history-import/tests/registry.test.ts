@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createHistoryImportBundle } from "@uptime-status/domain";
+import { createHistoryImportBundle } from "@tilde/domain";
 import { type HistoryExtractionRequest, HistoryExtractorRegistry } from "../src";
 
 const request: HistoryExtractionRequest = {

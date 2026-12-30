@@ -1,4 +1,4 @@
-import { createStatusFixture, type SiteConfig, type StatusSnapshot } from "@uptime-status/domain";
+import { createStatusFixture, type SiteConfig, type StatusSnapshot } from "@tilde/domain";
 
 export const previewSituations = [
   "operational",

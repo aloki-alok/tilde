@@ -1,4 +1,4 @@
-import type { StatusSnapshot } from "@uptime-status/domain";
+import type { StatusSnapshot } from "@tilde/domain";
 
 type PageBuildsOptions = {
   build: () => Promise<string>;

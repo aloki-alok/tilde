@@ -1,5 +1,5 @@
 {
-  "name": "@uptime-status/web",
+  "name": "@tilde/web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -12,8 +12,8 @@
   "dependencies": {
     "@astrojs/check": "0.9.10",
     "@fontsource/jetbrains-mono": "6.0.1",
-    "@uptime-status/domain": "workspace:*",
-    "@uptime-status/look": "workspace:*",
+    "@tilde/domain": "workspace:*",
+    "@tilde/look": "workspace:*",
     "astro": "7.3.1"
   }
 }

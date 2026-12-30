@@ -8,7 +8,7 @@ import {
   type HistoryImportBundle,
   type HistoryImportPlan,
   type HistoryImportRollbackReceipt,
-} from "@uptime-status/domain";
+} from "@tilde/domain";
 import {
   applyHistoryImport,
   type HistoryImportDestination,

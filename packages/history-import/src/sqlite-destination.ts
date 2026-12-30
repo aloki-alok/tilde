@@ -9,8 +9,8 @@ import {
   type HistoryImportPlan,
   type HistoryImportRollbackReceipt,
   type HistoryImportVerifyReceipt,
-} from "@uptime-status/domain";
-import { MonitorStore, ROLLUP_VERSION } from "@uptime-status/monitor";
+} from "@tilde/domain";
+import { MonitorStore, ROLLUP_VERSION } from "@tilde/monitor";
 import type { AppliedHistoryImportState, HistoryImportDestination } from "./execution";
 import type { ExistingHistoryRecord } from "./preview";
 

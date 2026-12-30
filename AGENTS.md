@@ -1,6 +1,6 @@
 # AGENTS.md
 
-uptime-status is a customer-facing status platform: a Bun workspace in TypeScript with an Astro status site, an Elysia mail service, a monitor and an offline Uptime Kuma history importer. Key constraint: the portable status contract must stay free of any provider code.
+Tilde is a customer-facing status platform: a Bun workspace in TypeScript with an Astro status site, an Elysia mail service, a monitor and an offline Uptime Kuma history importer. Key constraint: the portable status contract must stay free of any provider code.
 
 ## Commands
 

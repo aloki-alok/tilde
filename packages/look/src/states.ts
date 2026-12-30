@@ -1,4 +1,4 @@
-import type { Incident, Maintenance, StatusState } from "@uptime-status/domain/schema";
+import type { Incident, Maintenance, StatusState } from "@tilde/domain/schema";
 
 export const LOOK_NAMES = ["operational", "degraded", "outage", "maintenance", "unknown"] as const;
 export type LookName = (typeof LOOK_NAMES)[number];

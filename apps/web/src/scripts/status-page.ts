@@ -1,5 +1,5 @@
-import type { StatusSnapshot } from "@uptime-status/domain";
-import type { LookName } from "@uptime-status/look";
+import type { StatusSnapshot } from "@tilde/domain";
+import type { LookName } from "@tilde/look";
 import { checkedAgo, formatDate, formatTime } from "../lib/format";
 import { chartData, chartLabel, chartLines, chartSamples } from "../lib/latency";
 import { isLiveSnapshot } from "../lib/live-snapshot";

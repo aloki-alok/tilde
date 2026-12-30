@@ -1,7 +1,7 @@
 // Maps status.config.json's monitoring.sources (adapter "https") onto scheduler targets,
 // each carrying every component bound to that source by sourceId.
-import type { SiteConfig } from "@uptime-status/domain";
-import type { SchedulerTarget } from "@uptime-status/monitor";
+import type { SiteConfig } from "@tilde/domain";
+import type { SchedulerTarget } from "@tilde/monitor";
 
 export type MonitorTarget = SchedulerTarget & {
   url: string;

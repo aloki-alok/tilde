@@ -1,4 +1,4 @@
-import type { HistoryImportBundle } from "@uptime-status/domain";
+import type { HistoryImportBundle } from "@tilde/domain";
 import { sameVerifiedArtifact, verifyHistoryArtifact } from "./artifact";
 import type { HistoryExtractorRegistry } from "./registry";
 import type { HistoryExtractionRequest } from "./request";

@@ -1,4 +1,4 @@
-import { LOOK_NAMES, pagePalette } from "@uptime-status/look";
+import { LOOK_NAMES, pagePalette } from "@tilde/look";
 import type { APIRoute } from "astro";
 import { site } from "../lib/build-data";
 

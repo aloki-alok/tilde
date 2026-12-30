@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { MonitorStore } from "@uptime-status/monitor";
+import { MonitorStore } from "@tilde/monitor";
 import { createMonitorApp } from "../src/app";
 import { testSite } from "./fixtures";
 

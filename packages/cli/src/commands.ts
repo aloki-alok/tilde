@@ -1,6 +1,6 @@
 import { cpSync, existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
-import type { SiteConfig } from "@uptime-status/domain";
+import type { SiteConfig } from "@tilde/domain";
 import { parseAndValidateSite, type ValidationIssue, type ValidationResult } from "./validation";
 
 const packageRoot = resolve(import.meta.dir, "..");

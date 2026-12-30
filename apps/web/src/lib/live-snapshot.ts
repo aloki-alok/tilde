@@ -1,4 +1,4 @@
-import type { StatusSnapshot } from "@uptime-status/domain";
+import type { StatusSnapshot } from "@tilde/domain";
 
 const MAX_LATENCY_MS = 3_600_000;
 const MAX_SAMPLES_PER_POINT = 10_000;
