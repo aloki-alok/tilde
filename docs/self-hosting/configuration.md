@@ -1,6 +1,6 @@
 # Configuration
 
-Site configuration is JSON validated against schema version `1.0.0`. Use `examples/status.config.json` as the smallest complete example and `examples/second-site.config.json` to verify site isolation.
+Site configuration is JSON validated against schema version `1.0.0`. Use `packages/cli/templates/status.config.json` as the smallest complete example, `examples/status.config.json` as a full one, and `examples/second-site.config.json` to verify site isolation.
 
 The container checks this file each time it starts, and `docker logs status` names each field to fix. To check it yourself from a checkout of this repository:
 

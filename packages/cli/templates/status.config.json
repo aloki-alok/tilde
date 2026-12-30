@@ -11,10 +11,7 @@
   },
   "brand": {
     "homeUrl": "https://example.com",
-    "logoLightPath": "./assets/logo-light.svg",
     "logoDarkPath": "./assets/logo-dark.svg",
-    "iconLightPath": "./assets/icon-light.svg",
-    "iconDarkPath": "./assets/icon-dark.svg",
     "faviconPath": "./assets/favicon.svg",
     "logoAlt": "My service"
   },
