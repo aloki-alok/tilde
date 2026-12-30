@@ -85,6 +85,7 @@ async function components(questions: Questions, site: SiteConfig, current?: stri
   for (;;) {
     const defaultNumbers = current
       ?.map((slug) => site.components.findIndex((item) => item.componentId === slug) + 1)
+      .filter((number) => number > 0)
       .join(",");
     const answer =
       (

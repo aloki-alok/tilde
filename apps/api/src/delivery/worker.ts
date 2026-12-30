@@ -30,11 +30,7 @@ function noticeMailEvent(delivery: ClaimedDelivery, site: SiteConfig) {
   const names = new Map(
     site.components.map((component) => [component.componentId, component.name]),
   );
-  const affectedServices = notice.affectedComponents.map((slug) => {
-    const name = names.get(slug);
-    if (!name) throw new Error("Notification intent names an unknown component");
-    return name;
-  });
+  const affectedServices = notice.affectedComponents.map((slug) => names.get(slug) ?? slug);
   const updates = notice.updates.map((item) => ({
     label: UPDATE_LABELS[item.state],
     message: item.message,
