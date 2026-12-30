@@ -5,9 +5,15 @@ import { emailKey } from "../subscriptions/tokens";
 
 export type SesSuppression = { reason: "bounce" | "complaint"; recipients: string[] };
 
+function sesEvent(body: string): unknown {
+  const value = JSON.parse(body);
+  if (value?.Type !== "Notification" || typeof value.Message !== "string") return value;
+  return value.Message.startsWith("{") ? JSON.parse(value.Message) : {};
+}
+
 export function parseSesSuppression(body: string): SesSuppression | null {
   if (body.length > 256 * 1024) throw new Error("SES feedback payload is too large");
-  const event: unknown = JSON.parse(body);
+  const event = sesEvent(body);
   if (!event || typeof event !== "object") throw new Error("SES feedback payload is invalid");
   const value = event as Record<string, unknown>;
   const type = String(value.eventType ?? value.notificationType ?? "").toLowerCase();
