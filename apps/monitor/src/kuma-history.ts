@@ -135,5 +135,5 @@ export function importKumaHistory({ database, site, backupPath, services, now }:
 }
 
 export function undoKumaHistory(database: Database) {
-  return database.run("DELETE FROM daily WHERE origin = 'import' AND import_id = 'kuma'").changes;
+  return database.run("DELETE FROM daily WHERE origin = 'import'").changes;
 }

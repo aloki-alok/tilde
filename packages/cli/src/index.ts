@@ -15,7 +15,7 @@ Commands:
   validate <status.config.json>        Validate JSON structure and semantic rules
   build --site <path> [--snapshot <path>]
                                       Build the static site for one site
-  doctor <status.config.json>          Check Bun, config, assets, and environment secrets
+  doctor <status.config.json>          Check Bun, config and assets
   help                                 Show this help
 `;
 

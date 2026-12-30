@@ -15,7 +15,9 @@ To keep the page on a static host, build the image with `docker build --target m
 
 These parts are gone, because nothing finished used them: the AWS preview, the Cloudflare email Worker, and the `smtp` and `resend` email settings. Amazon SES is the one way to send email.
 
-The Uptime Kuma import is one command now, `status history import`. A config with an `uptime-kuma` source no longer validates, so remove that source. Days you imported before stay on the page.
+The Uptime Kuma import is one command now, `status history import`. A config with an `uptime-kuma` source no longer validates, so remove that source. Days you imported before stay on the page, and `status history undo` removes them.
+
+`bun run status snapshot probe` and the `/runtime/site-config.json` page are gone too.
 
 ## Move to the text look
 

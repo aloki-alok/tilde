@@ -98,9 +98,10 @@ describe("history from an Uptime Kuma backup", () => {
     expect(first[1]).toMatchObject({ origin: "native", avg_ms: 5 });
   });
 
-  test("undo removes only the imported days", () => {
+  test("undo removes every imported day, older imports too, and no measured day", () => {
     store.rollUpDay(service, Date.parse("2026-08-20T00:00:00Z") / 1000);
     importDays();
+    store.db.run("UPDATE daily SET import_id = 'an-older-import' WHERE date = '2026-09-01'");
     expect(undoKumaHistory(store.db)).toBe(3);
     expect(readDays().map((day) => day.date)).toEqual(["2026-08-20"]);
   });

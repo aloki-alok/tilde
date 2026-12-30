@@ -29,6 +29,7 @@ The command prints how many days each service got. The page shows them within tw
 
 - Today is not imported, because the day is not finished.
 - A day that your new page already measured stays as it is.
+- The page keeps the last 360 days, or `monitoring.retention.dailyDays` if you set it. Older days go away at the next daily cleanup.
 - You can run the command again. It replaces the days it imported before.
 
 Delete the backup from `my-status` when the page looks right.
@@ -39,4 +40,4 @@ Delete the backup from `my-status` when the page looks right.
 docker exec status status history undo
 ```
 
-This removes every day that `status history import` added. Days that your page measured stay.
+This removes every imported day, from older versions too. Days that your page measured stay.
