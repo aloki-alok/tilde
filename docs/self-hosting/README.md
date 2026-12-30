@@ -1,6 +1,6 @@
 # Self-hosting
 
-The repository provides a validated site contract, a static Astro status site, direct HTTPS monitoring, a private Uptime Kuma export consumer, one-minute snapshot publishers, a site setup CLI, a delivery-disabled AWS CloudFront preview, encrypted subscriber storage for Cloudflare D1, queued Resend confirmation delivery, scanner-safe double opt-in, bounce and complaint suppression, provider-neutral mail rendering, and offline Uptime Kuma 2.2 SQLite history inspection. Production activation and destination history apply remain operator-gated.
+The repository provides a validated site contract, a static Astro status site, direct HTTPS monitoring, a private Uptime Kuma export consumer, one-minute snapshot publishers, a site setup CLI, a delivery-disabled AWS CloudFront preview, encrypted subscriber storage for Cloudflare D1, queued Resend confirmation delivery, scanner-safe double opt-in, bounce and complaint suppression, provider-neutral mail rendering, and offline import of Uptime Kuma 2.2.0 SQLite history. An operator starts every import and every production activation by hand.
 
 ## Quick start
 
@@ -56,9 +56,9 @@ This command builds static output only. It does not provision infrastructure, pu
 | Static site build                                                       | Available                                            |
 | API `/healthz` and `/readyz` probes                                     | Available                                            |
 | Site `init`, `validate`, `build`, and `doctor` CLI commands             | Available                                            |
-| Deploy, history import, and admin CLI commands                          | Planned                                              |
+| Deploy and admin CLI commands                                           | Planned                                              |
 | Uptime Kuma HTTPS adapter and snapshot publisher                        | Available                                            |
-| History validation, registry, and Uptime Kuma 2.2 SQLite extraction     | Available; preview, apply, rollback, and other extractors are planned    |
+| Uptime Kuma 2.2.0 SQLite history: inspect, apply, verify and roll back   | Available; other sources and a preview are planned                       |
 | AWS deployment input, naming, role-boundary, and release-gate contracts | Available                                            |
 | Delivery-disabled AWS preview read path                                 | Available                                            |
 | Cloudflare Worker deployment                                            | Available; resource creation remains operator-controlled |

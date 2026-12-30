@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Start with the current capability boundary: site initialization, field-level validation, local preview, static builds, direct HTTPS and private Kuma publication, a delivery-disabled AWS preview read path, Cloudflare subscription storage, queued Resend confirmation, signed feedback suppression, provider-neutral mail rendering, and offline Uptime Kuma 2.2 SQLite history inspection are available. Destination history apply and additional mail transports are planned.
+Start with the current capability boundary: site initialization, field-level validation, local preview, static builds, direct HTTPS and private Kuma publication, a delivery-disabled AWS preview read path, Cloudflare subscription storage, queued Resend confirmation, signed feedback suppression, provider-neutral mail rendering, and offline import of Uptime Kuma 2.2.0 SQLite history are available. Additional mail transports are planned.
 
 ## Install or command failures
 
@@ -84,9 +84,9 @@ This is expected for delivery-disabled sites. Do not enable the form until D1, Q
 
 SMTP has no sender yet: see [SMTP limitations](smtp.md). For Amazon SES, read the log of `status-api`. `mail.worker_failed` means a send failed, so check the sender, the region, and whether the account is still in the SES sandbox. `mail.feedback_failed` means the feedback queue cannot be read. The checks are in [Amazon SES](ses.md). Never test by placing credentials in site JSON or shell history.
 
-## History import command is missing
+## History import is refused
 
-The normalized bundle validator and Uptime Kuma 2.2 SQLite inspection command exist, but preview and apply commands do not. Preserve a transactionally consistent offline source backup and its checksum, run the documented read-only inspection flow, then stop before destination writes. Do not query or transform a live monitoring database from this application. See [History migration](kuma-history-migration.md).
+The import reads a backup of an Uptime Kuma 2.2.0 SQLite database, never a live one. It refuses a day that the monitor database already has, so import before you first start the monitor. Every step, with its rollback, is in [Move your Uptime Kuma history](kuma-history-migration.md).
 
 ## API probe checks
 

@@ -1,96 +1,112 @@
-# History migration
+# Move your Uptime Kuma history to the monitor
 
-The provider-neutral history bundle, canonical identity validator, source extractor registry, offline artifact verifier, Uptime Kuma 2.2 SQLite extractor, and local `history inspect` command are implemented. Preview, apply, verify, and rollback commands are not. The registry rejects missing or duplicate extractors, invalid or forged canonical output, mutable requests, changed site or source identity, changed artifact provenance, changed topology, and changed source mappings. Do not apply a bundle until the remaining reviewed-plan and durable-receipt stages exist, and never give the status runtime access to a live monitoring database.
+This guide copies daily history from Uptime Kuma into the monitor database. Your page then shows the old days next to the new ones. It imports daily history only, never incidents, maintenance or subscribers.
 
-## Source adapter boundary
+It works with Uptime Kuma **2.2.0** on **SQLite**. MariaDB and other versions are not supported. The command cannot read the version from the file, so check it in Kuma first.
 
-Import support is defined by the monitoring product and its storage engine, not by the database engine alone:
+You need a checkout of this repository, `sqlite3`, and a site config with one `https` source for each service (see [Run the monitor](run-the-monitor.md)).
 
-```text
-offline SQLite backup or MariaDB dump
-  -> source-specific extractor
-  -> normalized history bundle
-  -> shared validator and preview
-  -> platform history store
-```
+Do all steps on one UTC day, before you first start the new monitor. Today is not imported, so a later start leaves empty days.
 
-[Uptime Kuma 2 officially supports SQLite and MariaDB storage](https://github.com/louislam/uptime-kuma/wiki/Environment-Variables). `uptime-kuma-sqlite` is implemented for the verified 2.2 schema. `uptime-kuma-mariadb` remains planned. The adapter identifier in the bundle is open so MySQL, PostgreSQL, portable JSON, CSV, and other monitoring products can be added without changing the bundle schema. An adapter is supported only after it has sanitized versioned fixtures and parity tests. A database driver by itself is not an importer because each monitoring product has different tables, timestamps, and outage semantics.
+## Back up Kuma
 
-Database credentials and connection details belong only in a private extractor input. They never enter the normalized bundle, the public snapshot, or a runtime service.
+Never copy a live database file or its `-wal` and `-shm` files. Run the import on a backup only.
 
-## Safety rules
+1. On the Kuma host, make a backup outside Kuma's data folder.
 
-1. Treat every source database or dump as an offline migration input only.
-2. Never copy a live SQLite database file, its WAL file, or its shared-memory file as a migration backup.
-3. Use the source database's transactionally consistent backup or dump mechanism.
-4. Preserve the original artifact as immutable evidence until migration verification and rollback retention are complete.
-5. Record the artifact SHA-256, cutoff time, source system and schema versions, extractor version, timezone assumptions, topology revision, and explicit source-to-component mappings.
-6. Inspect SQLite backups read only. Import MariaDB, MySQL, or PostgreSQL from an offline dump or a purpose-built read-only export account, never from status runtime credentials.
-7. Run the engine-specific integrity checks before extraction.
-8. Allowlist supported tables and columns. Never run source-product migrations against an import artifact.
-9. Exclude URLs, headers, credentials, notifier settings, internal monitor names, and infrastructure topology from exported history.
-10. Imported history must never create incidents, maintenance, subscriptions, or notification work automatically.
+   ```sh
+   sqlite3 /absolute/path/kuma.db ".backup '/absolute/path/kuma-backup.sqlite'"
+   ```
 
-## Creating a source backup
+2. Check the backup, record its checksum and list the monitor IDs. The first line of output must be `ok`. Keep the backup unchanged until you no longer need to roll back.
 
-Pause if the database path or ownership is uncertain. Run the backup on the Kuma host with enough free space and a destination outside Kuma's live data directory.
+   ```sh
+   sqlite3 "file:/absolute/path/kuma-backup.sqlite?immutable=1" "PRAGMA integrity_check; SELECT id, name FROM monitor;"
+   shasum -a 256 /absolute/path/kuma-backup.sqlite
+   ```
 
-The SQLite shell's `.backup` command uses the online backup API:
+## Map Kuma monitors to your services
+
+The monitor checks only `https` sources, and the import reads only an `uptime-kuma` source. So you need a second config, used once.
+
+1. Copy `status.config.json` to `kuma-import.config.json`. Keep `siteId` and every `componentId` the same.
+2. Replace `monitoring.sources` with one Kuma source. The import never reads `connection`, but validation requires it.
+
+   ```json
+   "sources": [
+     {
+       "sourceId": "kuma",
+       "adapter": "uptime-kuma",
+       "connection": { "provider": "environment", "reference": "KUMA_UNUSED" }
+     }
+   ]
+   ```
+
+3. In each component, set `sourceId` to `kuma` and `monitorRef` to its Kuma monitor ID, such as `"11"`.
+4. Remove components that have no full day of Kuma history. One such component stops the whole import.
+
+## Import and verify
+
+Run these commands from the repository.
+
+1. Make the history file. Set `--cutoff` to 00:00 UTC today and `--exported` to the backup time.
+
+   ```sh
+   bun run status history inspect --site /absolute/path/kuma-import.config.json --source kuma --artifact /absolute/path/kuma-backup.sqlite --cutoff 2026-12-30T00:00:00Z --exported 2026-12-30T06:00:00Z --source-version 2.2.0 --out /absolute/path/history.bundle.json
+   ```
+
+2. Read the `Components` and `Daily rows` counts. Open the file and check a day with a known outage. There is no preview command.
+3. Apply it to a new monitor database, with your `https` config.
+
+   ```sh
+   bun run status history apply --site /absolute/path/status.config.json --bundle /absolute/path/history.bundle.json --database /absolute/path/monitor.db
+   ```
+
+4. Verify it. Use the same `--database` path as in step 3, or verify fails.
+
+   ```sh
+   bun run status history verify --site /absolute/path/status.config.json --bundle /absolute/path/history.bundle.json --database /absolute/path/monitor.db
+   ```
+
+Apply refuses to overwrite a day that the database already has. Running it again changes nothing.
+
+## Start the monitor
+
+To run from the repository, start it with the same database. It writes `current.json` after one minute.
 
 ```sh
-sqlite3 /absolute/path/kuma.db ".backup '/absolute/path/kuma-history-backup.sqlite'"
+STATUS_SITE_CONFIG=/absolute/path/status.config.json STATUS_DATABASE=/absolute/path/monitor.db STATUS_OUTPUT_DIR=/absolute/path/public bun apps/monitor/src/index.ts
 ```
 
-Verify the backup, not the live database:
+To run in Docker on an x86-64 server, move the database into a new, empty volume. An ARM build of the image does not start.
 
-```sh
-sqlite3 -readonly /absolute/path/kuma-history-backup.sqlite "PRAGMA integrity_check;"
-```
+1. Make one complete file. `monitor.db` alone can be empty, because new data sits in `monitor.db-wal`.
 
-The result must be exactly `ok`. Record a checksum:
+   ```sh
+   sqlite3 /absolute/path/monitor.db ".backup '/absolute/path/monitor-move.db'"
+   ```
 
-```sh
-shasum -a 256 /absolute/path/kuma-history-backup.sqlite
-```
+2. Copy `monitor-move.db` to the server. Build the image there as in [Run the monitor](run-the-monitor.md).
+3. Create the container, copy the database in, give it to the monitor user and start. Without the third command the monitor stops with `readonly database`.
 
-These commands create and verify a SQLite backup only. They do not produce a platform history bundle.
+   ```sh
+   docker create --name status-monitor --restart unless-stopped -v status-data:/data -v /absolute/path/my-status:/site:ro -e STATUS_SITE_CONFIG=/site/status.config.json -e STATUS_DATABASE=/data/monitor.db -e STATUS_OUTPUT_DIR=/data/public uptime-status
+   docker cp /absolute/path/monitor-move.db status-monitor:/data/monitor.db
+   docker run --rm --user root --entrypoint chown -v status-data:/data uptime-status monitor:monitor /data/monitor.db
+   docker start status-monitor
+   ```
 
-For MariaDB and future engines, use a transactionally consistent dump procedure documented and tested by that adapter. Do not assume MySQL and MariaDB schemas or timestamp behavior are interchangeable.
+4. Continue with step 3 of [Run the monitor](run-the-monitor.md).
 
-## Inspecting an offline backup
+## Roll back
 
-The site configuration supplies the site identity and explicit source-to-component mappings. Every mapped Uptime Kuma `monitorRef` must be the positive numeric monitor ID from the inspected backup.
+Rollback deletes only the imported days. Days that the monitor recorded stay.
 
-```sh
-bun run status history inspect \
-  --site /absolute/path/status.config.json \
-  --source primary \
-  --artifact /absolute/private/path/kuma-history-backup.sqlite \
-  --cutoff 2026-09-09T04:00:00Z \
-  --exported 2026-09-09T04:05:00Z \
-  --source-version 2.2.0 \
-  --out /absolute/private/path/history.bundle.json
-```
+1. Back up the monitor database with `sqlite3`, as above.
+2. See how many days will go.
 
-The command refuses to overwrite its output. It computes and rechecks the artifact SHA-256, records file identity, runs `PRAGMA integrity_check`, uses only allowlisted columns, excludes incomplete UTC days, and writes the sanitized bundle with mode `0600`. The canonical import ID is derived from sorted JSON object keys and cannot be supplied by an extractor.
+   ```sh
+   bun run status history rollback --site /absolute/path/status.config.json --bundle /absolute/path/history.bundle.json --database /absolute/path/monitor.db
+   ```
 
-## Remaining import workflow
-
-The supported workflow will require:
-
-1. A private extractor input with explicit component mappings and source provenance.
-2. Schema allowlist validation and an integrity check.
-3. A normalized bundle containing the site ID, source ID, topology revision, extractor identity, artifact hash, coverage, cutoff, and namespaced source bindings.
-4. A preview showing record counts, time ranges, gaps, collisions, exclusions, and proposed writes.
-5. Sampled comparison against the source product's pinned historical behavior. The current Kuma fork remains the golden oracle for its UTC daily buckets and confirmed-down intervals.
-6. Explicit apply approval using the reviewed import ID and bundle hash.
-7. An idempotency check proving the same import becomes a no-op.
-8. Post-import comparison before any public history is promoted.
-
-Only `uptime-status history inspect` exists today. Preview, apply, verify, and rollback remain planned interfaces and are required before any bundle can be promoted.
-
-## Rollback contract
-
-A failed import must be removable by import ID without deleting observations written after the import cutoff. Rollback must retain the original SQLite backup, import manifest, preview report, checksum, apply receipt, audit records, and any prior platform-native history version.
-
-If an importer cannot meet this contract, do not apply the migration.
+3. Run the same command with `--yes` to delete them.
