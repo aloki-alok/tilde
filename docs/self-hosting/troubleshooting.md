@@ -17,6 +17,14 @@ The log says "Fix status.config.json" and lists each field. The usual causes:
 - `staleAfterSeconds` is less than twice `pollIntervalSeconds`.
 - A component points at a `sourceId` that does not exist.
 
+## A restart says "Address already in use"
+
+Some Podman versions fail on `docker restart` for any container with a port. Stop it, then start it:
+
+```sh
+docker stop status && docker start status
+```
+
 ## The page says status data is delayed
 
 The last check is older than `staleAfterSeconds`. The container stopped, or the server's clock is wrong. Do not raise the limit to make the page look healthy.
