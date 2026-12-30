@@ -98,9 +98,48 @@ describe("status mail renderer", () => {
     expect(mail.text).toContain("Affected services: Live voice gateway, SIP trunking");
     expect(mail.text).toContain("Scheduled window:");
     expect(mail.text).toContain("UTC");
-    expect(mail.text).toContain("View maintenance: https://status.example.com/maintenance/");
+    expect(mail.text).toContain("View maintenance: https://status.example.com");
     expect(mail.html).toContain("Scheduled window");
     expect(mail.html).toContain("Live voice gateway, SIP trunking");
+  });
+
+  test("shows the whole incident with the newest update first", () => {
+    const mail = renderStatusMail({
+      site,
+      recipient: "person@example.com",
+      publicBaseUrl: "https://status.example.com",
+      unsubscribeToken: "unsubscribe-token",
+      deliveryId: "delivery-resolved-002",
+      event: {
+        kind: "resolved",
+        eventId: "resolved-002",
+        slug: "api-outage",
+        title: "Requests are failing",
+        message: "Requests work again.",
+        publishedAt: "2026-09-08T11:05:00Z",
+        startedAt: "2026-09-08T10:00:00Z",
+        impact: "major_outage",
+        affectedServices: ["Public API"],
+        updates: [
+          { label: "Investigating", message: "Looking.", publishedAt: "2026-09-08T10:05:00Z" },
+          {
+            label: "Resolved",
+            message: "Requests work again.",
+            publishedAt: "2026-09-08T11:05:00Z",
+          },
+        ],
+      },
+    });
+    expect(mail.subject).toBe("Example updates: Resolved: Requests are failing");
+    expect(mail.text).toContain("Public API is operational again");
+    expect(mail.text).toContain("Incident: Requests are failing");
+    expect(mail.text).toContain("Lasted: 1 hour 5 minutes");
+    expect(mail.text).toContain("Earlier updates\nSep 8, 2026, 10:05 UTC, Investigating: Looking.");
+    expect(mail.text).toContain("View status: https://status.example.com/#incident-api-outage");
+    expect(mail.html.indexOf("<strong>Resolved")).toBeLessThan(
+      mail.html.indexOf("<strong>Investigating"),
+    );
+    expect(Buffer.byteLength(mail.html)).toBeLessThan(90_000);
   });
 
   test("uses a recipient-specific provider idempotency key for fanout", () => {

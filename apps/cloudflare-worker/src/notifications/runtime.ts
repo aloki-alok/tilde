@@ -120,12 +120,22 @@ function attachmentUrl(path: string, current: Awaited<ReturnType<typeof runtime>
   return `${current.publicBaseUrl}/site-assets/${name}${extension.toLowerCase()}`;
 }
 
+const maintenanceStates = {
+  maintenance_scheduled: "scheduled",
+  maintenance_rescheduled: "scheduled",
+  maintenance_started: "active",
+  maintenance_cancelled: "cancelled",
+  maintenance_completed: "completed",
+} as const;
+
 function mailEvent(event: NotificationEvent) {
   // `in` narrows the union directly; `event.source.kind` is nested and does not narrow `event`.
   if ("startsAt" in event && "endsAt" in event) {
     return {
       kind: "maintenance" as const,
       eventId: event.eventId,
+      slug: event.source.slug,
+      state: maintenanceStates[event.type],
       title: event.title,
       message: event.message,
       startsAt: event.startsAt,
@@ -136,6 +146,7 @@ function mailEvent(event: NotificationEvent) {
   return {
     kind: event.type === "incident_resolved" ? ("resolved" as const) : ("incident" as const),
     eventId: event.eventId,
+    slug: event.source.slug,
     title: event.title,
     message: event.message,
     publishedAt: event.publishedAt,

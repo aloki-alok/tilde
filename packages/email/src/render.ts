@@ -1,5 +1,7 @@
 import { type SiteConfig, validateSiteConfig } from "@uptime-status/domain/site";
 import { normalizeEmail } from "@uptime-status/domain/subscription";
+import { duration, type LookName, lookFor, pagePalette } from "@uptime-status/look";
+import { type MailWord, mailArt } from "./art";
 
 const ISO_TIMESTAMP =
   /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
@@ -11,9 +13,15 @@ type ConfirmationEvent = {
   expiresAt: string;
 };
 
+export type MailUpdate = { label: string; message: string; publishedAt: string };
+
 type IncidentEvent = {
   kind: "incident" | "resolved";
   eventId: string;
+  slug?: string;
+  impact?: "degraded" | "partial_outage" | "major_outage";
+  startedAt?: string;
+  updates?: MailUpdate[];
   title: string;
   message: string;
   publishedAt: string;
@@ -23,6 +31,9 @@ type IncidentEvent = {
 type MaintenanceEvent = {
   kind: "maintenance";
   eventId: string;
+  slug?: string;
+  state?: "scheduled" | "active" | "verifying" | "completed" | "cancelled";
+  updates?: MailUpdate[];
   title: string;
   message: string;
   startsAt: string;
@@ -117,13 +128,18 @@ function delivery(site: SiteConfig) {
   return site.subscriptions.delivery;
 }
 
+function onlyService({ affectedServices }: IncidentEvent) {
+  return affectedServices?.length === 1 ? affectedServices[0] : undefined;
+}
+
 function eventCopy(event: MailEvent) {
   if (event.kind === "confirmation") {
     return {
       eyebrow: "Confirm subscription",
       title: "Confirm status updates",
-      message: "Confirm your address to receive important incident and maintenance updates.",
-      action: "Confirm subscription",
+      message:
+        "Confirm your address and we will email you when something breaks, when it is fixed, and before planned maintenance.",
+      action: "Confirm my address",
     };
   }
   if (event.kind === "maintenance") {
@@ -137,7 +153,7 @@ function eventCopy(event: MailEvent) {
   if (event.kind === "resolved") {
     return {
       eyebrow: "Incident resolved",
-      title: event.title,
+      title: onlyService(event) ? `${onlyService(event)} is operational again` : event.title,
       message: event.message,
       action: "View status",
     };
@@ -158,9 +174,42 @@ function eventEmoticon(site: SiteConfig, event: MailEvent) {
   return "";
 }
 
+function eventScene(event: MailEvent): { look: LookName; word: MailWord } {
+  if (event.kind === "confirmation") return { look: "operational", word: "Hello" };
+  if (event.kind === "resolved") return { look: "operational", word: "Fixed" };
+  if (event.kind === "maintenance") {
+    if (event.state === "cancelled") return { look: "maintenance", word: "Update" };
+    if (event.state === "completed") return { look: "operational", word: "Done" };
+    const started = Date.parse(event.publishedAt) >= Date.parse(event.startsAt);
+    return { look: "maintenance", word: started ? "Work" : "Soon" };
+  }
+  if (!event.impact) return { look: "degraded", word: "Update" };
+  const look = lookFor(event.impact);
+  return { look, word: look === "degraded" ? "Slow" : "Outage" };
+}
+
+function siteTime(site: SiteConfig, iso: string) {
+  const moment = new Date(isoTimestamp(iso, "Event time"));
+  const date = new Intl.DateTimeFormat(site.locale, {
+    timeZone: site.timeZone,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(moment);
+  const time = new Intl.DateTimeFormat(site.locale, {
+    timeZone: site.timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "short",
+  }).format(moment);
+  return `${date}, ${time}`;
+}
+
 function eventDetails(site: SiteConfig, event: MailEvent) {
   if (event.kind === "confirmation") return [];
   const details: Array<[string, string]> = [];
+  if (event.kind === "resolved" && onlyService(event)) details.push(["Incident", event.title]);
   if (event.affectedServices?.length) {
     if (event.affectedServices.length > 20) throw new Error("Too many affected services");
     const names = event.affectedServices.map((name) => {
@@ -170,22 +219,22 @@ function eventDetails(site: SiteConfig, event: MailEvent) {
     details.push(["Affected services", names.join(", ")]);
   }
   if (event.kind === "maintenance") {
-    const format = new Intl.DateTimeFormat(site.locale, {
-      timeZone: site.timeZone,
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short",
-    });
     details.push([
       "Scheduled window",
-      `${format.format(new Date(event.startsAt))} to ${format.format(new Date(event.endsAt))}`,
+      `${siteTime(site, event.startsAt)} to ${siteTime(site, event.endsAt)}`,
     ]);
+  } else if (event.startedAt) {
+    details.push(["Started", siteTime(site, event.startedAt)]);
+    if (event.kind === "resolved") {
+      details.push(["Lasted", duration(event.startedAt, event.publishedAt)]);
+    }
   }
   return details;
 }
+
+const FONT = "font-family:'JetBrains Mono',Menlo,Consolas,'Courier New',monospace;";
+const TABLE = 'role="presentation" width="100%" cellpadding="0" cellspacing="0"';
+const MAX_MAIL_UPDATES = 10;
 
 export function renderStatusMail(input: RenderMailInput): RenderedMail {
   if (!validateSiteConfig(input.site)) throw new Error("Site configuration is invalid");
@@ -223,12 +272,14 @@ export function renderStatusMail(input: RenderMailInput): RenderedMail {
     templates?.subjectPrefix ?? `${input.site.displayName} status`,
     "Subject prefix",
   );
-  const subject = safeHeaderValue(`${subjectPrefix}: ${copy.title}`, "Subject");
+  const subjectTitle =
+    input.event.kind === "resolved" ? `Resolved: ${input.event.title}` : copy.title;
+  const subject = safeHeaderValue(`${subjectPrefix}: ${subjectTitle}`, "Subject");
   const actionUrl =
     input.event.kind === "confirmation"
       ? `${baseUrl}/api/v1/subscriptions/confirm?token=${encodeURIComponent(input.event.token)}`
-      : input.event.kind === "maintenance"
-        ? `${baseUrl}/maintenance/`
+      : input.event.slug
+        ? `${baseUrl}/#incident-${encodeURIComponent(input.event.slug)}`
         : baseUrl;
   const unsubscribeUrl = input.unsubscribeToken
     ? `${baseUrl}/api/v1/subscriptions/unsubscribe?token=${encodeURIComponent(input.unsubscribeToken)}`
@@ -249,29 +300,41 @@ export function renderStatusMail(input: RenderMailInput): RenderedMail {
     });
   }
 
-  const mediaHtml = attachments
-    .map((attachment) =>
-      attachment.contentId === "site-logo"
-        ? `<img src="cid:${attachment.contentId}" alt="${escapeHtml(attachment.alt)}" width="190" style="display:block;max-width:100%;height:auto">`
-        : `<img src="cid:${attachment.contentId}" alt="${escapeHtml(attachment.alt)}" style="display:block;max-width:100%;height:auto;margin:22px 0 0">`,
+  const scene = eventScene(input.event);
+  const palette = pagePalette(input.site.presentation.semanticColors, scene.look);
+  const siteName = escapeHtml(input.site.displayName);
+  const logo = attachments.find((attachment) => attachment.contentId === "site-logo");
+  const media = attachments.find((attachment) => attachment.contentId === "header-media");
+  const brandHtml = logo
+    ? `<img src="cid:${logo.contentId}" alt="${escapeHtml(logo.alt)}" width="190" style="display:block;max-width:100%;height:auto;border:0">`
+    : siteName;
+  const mediaHtml = media
+    ? `<tr><td style="padding:20px 24px 0"><img src="cid:${media.contentId}" alt="${escapeHtml(media.alt)}" style="display:block;max-width:100%;height:auto;border:0"></td></tr>`
+    : "";
+  const updates =
+    input.event.kind === "confirmation"
+      ? []
+      : (input.event.updates ?? []).toReversed().slice(0, MAX_MAIL_UPDATES);
+  const earlierText = updates
+    .slice(1)
+    .map(
+      (update) => `${siteTime(input.site, update.publishedAt)}, ${update.label}: ${update.message}`,
+    )
+    .join("\n");
+  const rule = `border-top:1px dashed ${palette.dim};`;
+  const updateHtml = updates
+    .map(
+      (update, index) =>
+        `<tr><td width="22" valign="top" style="${FONT}font-size:15px;line-height:22px;color:${index ? palette.soft : palette.ink}">${index ? "o" : "@"}</td><td style="${FONT}font-size:15px;line-height:22px;color:${palette.ink}"><strong>${escapeHtml(update.label)}</strong> <span style="color:${palette.soft};font-size:13px">${siteTime(input.site, update.publishedAt)}</span></td></tr><tr><td valign="top" style="${FONT}font-size:15px;line-height:16px;color:${palette.dim}">${index < updates.length - 1 ? "|<br>|<br>|<br>|" : ""}</td><td valign="top" style="${FONT}padding:2px 0 20px;font-size:15px;line-height:23px;color:${palette.ink}">${escapeHtml(update.message)}</td></tr>`,
     )
     .join("");
+  const leadHtml = updates.length
+    ? ""
+    : `<p style="margin:10px 0 0;font-size:16px;line-height:25px;color:${palette.ink};white-space:pre-line">${escapeHtml(copy.message)}</p>`;
   const detailText = details.map(([label, value]) => `${label}: ${value}`).join("\n");
   const detailHtml = details.length
-    ? `<div style="margin:28px 0;padding:20px 22px;background:#f5f7f4;border:1px solid #e1e8e3;border-radius:10px">${details.map(([label, value]) => `<p style="margin:0 0 12px;font-size:13px;line-height:1.5"><strong style="display:block;color:#596762;font-size:11px;letter-spacing:.08em;text-transform:uppercase">${escapeHtml(label)}</strong><span style="color:#17201d">${escapeHtml(value)}</span></p>`).join("")}</div>`
+    ? `<tr><td style="padding:20px 24px 12px"><table ${TABLE}>${details.map(([label, value]) => `<tr><td width="160" valign="top" style="${FONT}${rule}padding:9px 12px 9px 0;font-size:14px;line-height:21px;color:${palette.soft}">${escapeHtml(label)}</td><td style="${FONT}${rule}padding:9px 0;font-size:14px;line-height:21px;color:${palette.ink}">${escapeHtml(value)}</td></tr>`).join("")}</table></td></tr>`
     : "";
-  const accent =
-    input.event.kind === "maintenance"
-      ? "#2f6feb"
-      : input.event.kind === "resolved"
-        ? "#16805c"
-        : "#b7433c";
-  const accentBackground =
-    input.event.kind === "maintenance"
-      ? "#eaf1ff"
-      : input.event.kind === "resolved"
-        ? "#e9f5ef"
-        : "#fbefed";
   const signOff = templates?.signOff ?? `${input.site.displayName} status`;
   const unsubscribeText = unsubscribeUrl
     ? `\n\nUnsubscribe: ${unsubscribeUrl}`
@@ -301,8 +364,8 @@ export function renderStatusMail(input: RenderMailInput): RenderedMail {
       : {}),
     to: recipient,
     subject,
-    text: `${emoticon ? `${emoticon} ` : ""}${copy.eyebrow}\n\n${copy.title}\n\n${copy.message}${detailText ? `\n\n${detailText}` : ""}\n\n${copy.action}: ${actionUrl}\n\n${signOff}${unsubscribeText}`,
-    html: `<!doctype html><html><body style="margin:0;background:#f4f6f5;color:#17201d;font-family:Arial,sans-serif"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f6f5"><tr><td align="center" style="padding:36px 16px"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #dce5de;border-radius:14px"><tr><td style="padding:32px 36px 36px">${mediaHtml}<p style="margin:26px 0 22px"><span style="display:inline-block;padding:7px 10px;border-radius:5px;background:${accentBackground};color:${accent};font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">${escapeHtml(emoticon ? `${emoticon} ${copy.eyebrow}` : copy.eyebrow)}</span></p><h1 style="margin:0 0 16px;color:#17201d;font-size:28px;line-height:1.2">${escapeHtml(copy.title)}</h1><p style="margin:0;color:#44514d;font-size:16px;line-height:1.6;white-space:pre-line">${escapeHtml(copy.message)}</p>${detailHtml}<p style="margin:28px 0 0"><a href="${escapeHtml(actionUrl)}" style="display:inline-block;padding:12px 18px;border-radius:6px;background:#17201d;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none">${escapeHtml(copy.action)}</a></p></td></tr><tr><td style="padding:24px 36px 30px;border-top:1px solid #e7ece8;color:#63716b;font-size:12px;line-height:1.6"><strong style="display:block;margin-bottom:8px;color:#17201d">${escapeHtml(signOff)}</strong>${unsubscribeUrl ? `<a href="${escapeHtml(unsubscribeUrl)}" style="color:#596762">Unsubscribe from status updates</a>` : "You will not receive updates until you confirm your address."}</td></tr></table></td></tr></table></body></html>`,
+    text: `${emoticon ? `${emoticon} ` : ""}${copy.eyebrow}\n\n${copy.title}\n\n${copy.message}${detailText ? `\n\n${detailText}` : ""}${earlierText ? `\n\nEarlier updates\n${earlierText}` : ""}\n\n${copy.action}: ${actionUrl}\n\n${signOff}${unsubscribeText}`,
+    html: `<!doctype html><html lang="${escapeHtml(input.site.locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="dark"><title>${escapeHtml(copy.title)}</title></head><body style="margin:0;padding:0;background:${palette.background};-webkit-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden">${escapeHtml(copy.message)}</div><table ${TABLE} bgcolor="${palette.background}" style="background:${palette.background}"><tr><td align="center"><table ${TABLE} style="max-width:600px;table-layout:fixed;text-align:left"><tr><td style="${FONT}padding:24px 24px 0;font-size:18px;font-weight:700;color:${palette.ink}">${brandHtml}</td></tr><tr><td style="padding:0"><div aria-hidden="true" style="font-family:Menlo,Consolas,'Courier New',monospace;font-size:8px;line-height:9px;height:153px;overflow:hidden;white-space:nowrap;color:${palette.dim}">${mailArt(scene.word, scene.look, palette.ink)}</div></td></tr>${mediaHtml}<tr><td style="${FONT}padding:20px 24px 0;color:${palette.ink}"><p style="margin:0 0 6px;font-size:14px;line-height:21px;color:${palette.soft}">${escapeHtml(emoticon ? `${emoticon} ${copy.eyebrow}` : copy.eyebrow)}</p><h1 style="margin:0;font-size:24px;line-height:31px;font-weight:700;letter-spacing:-.02em">${escapeHtml(copy.title)}</h1>${leadHtml}</td></tr>${detailHtml}${updateHtml ? `<tr><td style="padding:12px 24px 0"><table ${TABLE}>${updateHtml}</table></td></tr>` : ""}<tr><td style="padding:20px 24px 32px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="${palette.ink}"><a href="${escapeHtml(actionUrl)}" style="${FONT}display:inline-block;padding:14px 22px;font-size:15px;font-weight:700;color:${palette.background};text-decoration:none">${escapeHtml(copy.action)}</a></td></tr></table></td></tr><tr><td style="padding:0 24px 32px"><div style="${FONT}${rule}padding:16px 0 0;font-size:13px;line-height:20px;color:${palette.soft}"><strong style="color:${palette.ink}">${escapeHtml(signOff)}</strong><br>${unsubscribeUrl ? `You get this because you signed up for ${siteName} status emails. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${palette.soft}">Unsubscribe</a>` : "If you did not ask for this, ignore this email. You will not receive updates until you confirm your address."}</div></td></tr></table></td></tr></table></body></html>`,
     headers,
     attachments,
   };
