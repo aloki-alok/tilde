@@ -23,9 +23,6 @@ const NonBlankStringSchema = Type.String({
 });
 const StatusCodeRangeSchema = Type.String({ pattern: "^\\d{3}(-\\d{3})?$" });
 
-// Matches the fixed 90-entry daily history array (schema.ts, uptime-kuma-export.ts) and the
-// snapshot publisher's HISTORY_DAYS; no exported constant existed to import across packages.
-
 const SecretReferenceSchema = Type.Object(
   {
     provider: Type.Union([Type.Literal("aws-secrets-manager"), Type.Literal("environment")]),
@@ -68,11 +65,9 @@ const FooterSchema = Type.Object(
   { additionalProperties: false },
 );
 
-const GroupIconSchema = Type.Union([
-  Type.Literal("grid"),
-  Type.Literal("waveform"),
-  Type.Literal("globe"),
-]);
+const AssetPathSchema = Type.String({ minLength: 3, maxLength: 300, pattern: "^\\./" });
+
+const TextIconSchema = Type.String({ pattern: "^[!-~](?:[ -~]?[!-~])?$" });
 
 const UptimeKumaSourceSchema = Type.Object(
   {
@@ -89,11 +84,8 @@ const HttpsSourceSchema = Type.Object(
     adapter: Type.Literal("https"),
     url: HttpsUrlSchema,
     timeoutMs: Type.Optional(Type.Integer({ minimum: 100, maximum: 60_000 })),
-    // default 60
     intervalSeconds: Type.Optional(Type.Integer({ minimum: 10, maximum: 3600 })),
-    // default ["200-299"]
     acceptedStatus: Type.Optional(Type.Array(StatusCodeRangeSchema, { minItems: 1, maxItems: 10 })),
-    // default 1
     confirmRetries: Type.Optional(Type.Integer({ minimum: 0, maximum: 5 })),
   },
   { additionalProperties: false },
@@ -116,6 +108,7 @@ const ComponentConfigSchema = Type.Object(
     sourceId: SlugSchema,
     monitorRef: Type.String({ minLength: 1, maxLength: 160 }),
     showLatency: Type.Boolean(),
+    icon: Type.Optional(TextIconSchema),
   },
   { additionalProperties: false },
 );
@@ -246,31 +239,11 @@ export const SiteConfigSchema = Type.Object(
       {
         homeUrl: HttpsUrlSchema,
         homeLinkLabel: Type.Optional(Type.String({ minLength: 1, maxLength: 40 })),
-        logoLightPath: Type.String({
-          minLength: 3,
-          maxLength: 300,
-          pattern: "^\\./",
-        }),
-        logoDarkPath: Type.String({
-          minLength: 3,
-          maxLength: 300,
-          pattern: "^\\./",
-        }),
-        iconLightPath: Type.String({
-          minLength: 3,
-          maxLength: 300,
-          pattern: "^\\./",
-        }),
-        iconDarkPath: Type.String({
-          minLength: 3,
-          maxLength: 300,
-          pattern: "^\\./",
-        }),
-        faviconPath: Type.String({
-          minLength: 3,
-          maxLength: 300,
-          pattern: "^\\./",
-        }),
+        logoLightPath: Type.Optional(AssetPathSchema),
+        logoDarkPath: AssetPathSchema,
+        iconLightPath: Type.Optional(AssetPathSchema),
+        iconDarkPath: Type.Optional(AssetPathSchema),
+        faviconPath: AssetPathSchema,
         logoAlt: Type.String({ minLength: 1, maxLength: 160 }),
       },
       { additionalProperties: false },
@@ -279,21 +252,6 @@ export const SiteConfigSchema = Type.Object(
     footer: Type.Optional(FooterSchema),
     presentation: Type.Object(
       {
-        groupIcons: Type.Optional(
-          Type.Array(
-            Type.Object(
-              {
-                group: Type.String({ minLength: 1, maxLength: 120, pattern: "\\S" }),
-                icon: GroupIconSchema,
-              },
-              { additionalProperties: false },
-            ),
-            { maxItems: 12 },
-          ),
-        ),
-        bannerVariant: Type.Optional(
-          Type.Union([Type.Literal("classic"), Type.Literal("compact"), Type.Literal("plain")]),
-        ),
         statusCopy: Type.Object(
           {
             operational: Type.String({ minLength: 1, maxLength: 120 }),
@@ -331,9 +289,6 @@ export const SiteConfigSchema = Type.Object(
         retention: Type.Optional(
           Type.Object(
             {
-              // Days of daily rollups to keep. Defaults to 360. The only setting here that
-              // deletes history rather than changing behaviour, hence the floor guard below.
-              // Raw check retention is deliberately not configurable: see CHECK_RETENTION_DAYS.
               dailyDays: Type.Optional(
                 Type.Integer({ minimum: PUBLIC_HISTORY_WINDOW_DAYS, maximum: 3650 }),
               ),
@@ -424,10 +379,6 @@ function isValidStatusRange(value: string) {
   return low >= 100 && low <= 599 && ceiling >= 100 && ceiling <= 599 && low <= ceiling;
 }
 
-export function semanticForeground(color: string) {
-  return contrast(color, "#ffffff") >= contrast(color, "#101513") ? "#ffffff" : "#101513";
-}
-
 export type SiteConfigIssue = {
   kind: "schema" | "semantic";
   path: string;
@@ -482,14 +433,6 @@ export function siteConfigIssues(input: unknown): SiteConfigIssue[] {
       }
     });
   });
-  const groups = new Set(config.components.map((component) => component.group));
-  const iconGroups = config.presentation.groupIcons?.map((item) => item.group) ?? [];
-  if (!unique(iconGroups)) add("/presentation/groupIcons", "group names must be unique");
-  config.presentation.groupIcons?.forEach((item, index) => {
-    if (!groups.has(item.group)) {
-      add(`/presentation/groupIcons/${index}/group`, "must name a configured component group");
-    }
-  });
   config.monitoring.sources.forEach((source, index) => {
     if (source.adapter !== "https") return;
     if (!isHttpsUrl(source.url)) {
@@ -517,7 +460,7 @@ export function siteConfigIssues(input: unknown): SiteConfigIssue[] {
     }
   });
 
-  const paths: Array<[string, string]> = [
+  const paths: Array<[string, string | undefined]> = [
     ["/brand/logoLightPath", config.brand.logoLightPath],
     ["/brand/logoDarkPath", config.brand.logoDarkPath],
     ["/brand/iconLightPath", config.brand.iconLightPath],
@@ -534,7 +477,8 @@ export function siteConfigIssues(input: unknown): SiteConfigIssue[] {
     ]);
   }
   for (const [path, value] of paths) {
-    if (!isSafeRelativePath(value)) add(path, "must be a safe ./ relative path");
+    if (value !== undefined && !isSafeRelativePath(value))
+      add(path, "must be a safe ./ relative path");
   }
 
   if (config.deploymentMode === "production") {

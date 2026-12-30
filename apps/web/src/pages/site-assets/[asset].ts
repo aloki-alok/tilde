@@ -5,13 +5,17 @@ import { site, siteAssetPath } from "../../lib/build-data";
 
 export const prerender = true;
 
-const assets: Record<string, string> = {
-  [`logo-light${extname(site.brand.logoLightPath)}`]: site.brand.logoLightPath,
-  [`logo-dark${extname(site.brand.logoDarkPath)}`]: site.brand.logoDarkPath,
-  [`icon-light${extname(site.brand.iconLightPath)}`]: site.brand.iconLightPath,
-  [`icon-dark${extname(site.brand.iconDarkPath)}`]: site.brand.iconDarkPath,
-  [`favicon${extname(site.brand.faviconPath)}`]: site.brand.faviconPath,
+const brandAssets = {
+  "logo-light": site.brand.logoLightPath,
+  "logo-dark": site.brand.logoDarkPath,
+  "icon-light": site.brand.iconLightPath,
+  "icon-dark": site.brand.iconDarkPath,
+  favicon: site.brand.faviconPath,
 };
+const assets: Record<string, string> = {};
+for (const [name, path] of Object.entries(brandAssets)) {
+  if (path) assets[`${name}${extname(path)}`] = path;
+}
 if (site.subscriptions.enabled && site.subscriptions.templates?.logoPath) {
   assets[`mail-logo${extname(site.subscriptions.templates.logoPath)}`] =
     site.subscriptions.templates.logoPath;

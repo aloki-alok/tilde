@@ -1,27 +1,16 @@
-import { semanticForeground } from "@uptime-status/domain";
+import { LOOK_NAMES, pagePalette } from "@uptime-status/look";
 import type { APIRoute } from "astro";
 import { site } from "../lib/build-data";
 
 export const prerender = true;
 
 export const GET: APIRoute = () => {
-  const colors = site.presentation.semanticColors;
-  const css = `:root {
-  --green: ${colors.operational};
-  --blue: ${colors.maintenance};
-  --amber: ${colors.degraded};
-  --red: ${colors.outage};
-  --muted-status: ${colors.unknown};
-  --on-green: ${semanticForeground(colors.operational)};
-  --on-blue: ${semanticForeground(colors.maintenance)};
-  --on-amber: ${semanticForeground(colors.degraded)};
-  --on-red: ${semanticForeground(colors.outage)};
-  --on-muted-status: ${semanticForeground(colors.unknown)};
-}`;
-
-  return new Response(css, {
-    headers: {
-      "Content-Type": "text/css; charset=utf-8",
-    },
+  const rules = LOOK_NAMES.map((look) => {
+    const palette = pagePalette(site.presentation.semanticColors, look);
+    const marks = LOOK_NAMES.map((name) => `--${name}:${palette.marks[name]}`).join(";");
+    return `[data-look="${look}"]{--background:${palette.background};--ink:${palette.ink};--soft:${palette.soft};--dim:${palette.dim};--line:${palette.line};${marks}}`;
+  });
+  return new Response(rules.join("\n"), {
+    headers: { "Content-Type": "text/css; charset=utf-8" },
   });
 };

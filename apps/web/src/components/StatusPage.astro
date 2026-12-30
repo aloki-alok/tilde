@@ -1,0 +1,58 @@
+---
+import type { StatusSnapshot } from "@uptime-status/domain";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { snapshot as buildSnapshot, site } from "../lib/build-data";
+import { checkedAgo, checkFrequency } from "../lib/format";
+import { renderNotices, renderPast, renderServices } from "../lib/render";
+import { currentStatus, isCurrent } from "../lib/status";
+import { siteView } from "../lib/view";
+import LatencyPanel from "./LatencyPanel.astro";
+import SiteHeader from "./SiteHeader.astro";
+import SubscribeDialog from "./SubscribeDialog.astro";
+
+type Props = { preview?: { snapshot: StatusSnapshot; now: string } };
+const { preview } = Astro.props;
+const snapshot = preview?.snapshot ?? buildSnapshot;
+const now = preview ? Date.parse(preview.now) : Date.now();
+const view = siteView(site);
+const { look, headline } = currentStatus(snapshot, view, now);
+const embed = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
+---
+
+<BaseLayout
+  title={`${site.displayName} status`}
+  description={`Current availability, incidents, and maintenance for ${site.displayName}.`}
+  locale={site.locale}
+  {look}
+>
+  <div class="hero">
+    <canvas aria-hidden="true" data-hero></canvas>
+    <SiteHeader {site} />
+  </div>
+  <main
+    class="page"
+    id="main-content"
+    data-status-root
+    data-live={preview ? "false" : "true"}
+    data-preview-time={preview?.now}
+    data-source-revision={snapshot.sourceRevision}
+  >
+    <h1 data-headline aria-live="polite">{headline}</h1>
+    <p class="lead">
+      We check every service {checkFrequency(view.pollIntervalSeconds)}.
+      <span data-checked>{preview ? checkedAgo(snapshot.latestCheckAt, now) : "Checking now."}</span>
+    </p>
+    <noscript><p class="lead">This page shows the status from its last build. Turn on JavaScript to see live status.</p></noscript>
+    <div data-notices set:html={renderNotices(snapshot, view)} />
+    <div data-services set:html={renderServices(snapshot, view, isCurrent(snapshot, view, now))} />
+    <LatencyPanel components={snapshot.components} {view} />
+    <div id="past-incidents" data-past set:html={renderPast(snapshot, view)} />
+  </main>
+  <div class="tooltip" id="day-details" role="tooltip" hidden></div>
+  {site.subscriptions.enabled && <SubscribeDialog />}
+  <script is:inline type="application/json" data-site-view set:html={embed(view)} />
+  <script is:inline type="application/json" data-snapshot set:html={embed(snapshot)} />
+  <script>
+    import "../scripts/status-page";
+  </script>
+</BaseLayout>

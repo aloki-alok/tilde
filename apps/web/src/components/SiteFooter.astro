@@ -3,25 +3,31 @@ import type { SiteConfig } from "@uptime-status/domain";
 
 type Props = { site: SiteConfig };
 const { site } = Astro.props;
+const sections = site.footer?.sections ?? [
+  {
+    heading: site.displayName,
+    links: [
+      { label: site.brand.homeLinkLabel ?? new URL(site.brand.homeUrl).hostname, url: site.brand.homeUrl },
+      ...(site.community ? [{ label: site.community.label, url: site.community.url }] : []),
+    ],
+  },
+];
 ---
 
-<footer class="site-footer page-shell">
-  {site.footer && (
-    <nav class="footer-sections" aria-label="Footer links">
-      {site.footer.sections.map((section) => (
-        <section>
-          <h2>{section.heading}</h2>
-          <ul>
-            {section.links.map((link) => (
-              <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </nav>
-  )}
-  <div class="footer-bottom">
+<footer class="site-footer page">
+  <nav aria-label="Footer links">
+    {sections.map((section) => (
+      <section>
+        <h2>{section.heading}</h2>
+        <ul>
+          {section.links.map((link) => <li><a href={link.url}>{link.label}</a></li>)}
+        </ul>
+      </section>
+    ))}
+  </nav>
+  <div class="footer-end">
     <span>© {new Date().getUTCFullYear()} {site.legalName}</span>
-    <a href={site.brand.homeUrl}>{new URL(site.brand.homeUrl).hostname}</a>
+    <button type="button" data-motion hidden>Pause animation</button>
+    <span>All times in {site.timeZone}</span>
   </div>
 </footer>

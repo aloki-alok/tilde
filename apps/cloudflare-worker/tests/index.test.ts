@@ -109,6 +109,24 @@ describe("Cloudflare status worker", () => {
     expect(subscription.headers.get("cache-control")).toBe("no-store");
   });
 
+  test.each([
+    "/runtime/site-config.json",
+    "/runtime/site%2Dconfig.json",
+    "/%72untime/site-config.json",
+    "/runtime%2Fsite-config.json",
+    "/runtime%5Csite-config.json",
+    "//runtime//site-config.json",
+    "/x%2F..%2Fruntime/site-config.json",
+    "/Runtime/site-config.json",
+    "/runtime/",
+    "/%E0%A4%A",
+  ])("never serves the private configuration at %s", async (path) => {
+    const env = testEnv();
+    env.ASSETS = { fetch: async () => new Response("private") } as unknown as typeof env.ASSETS;
+    const response = await worker.fetch(new Request(`https://status.example.com${path}`), env);
+    expect(response.status).toBe(404);
+  });
+
   test("refreshes a stale snapshot before returning it", async () => {
     const kv = new MemoryKv();
     await runPublisher(testEnv(kv), async () => new Response("ok", { status: 200 }));

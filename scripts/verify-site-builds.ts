@@ -1,12 +1,23 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { relative, resolve } from "node:path";
+import {
+  cpSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative, resolve } from "node:path";
+import example from "../examples/status.config.json";
+import { createStatusFixture, type SiteConfig } from "../packages/status-contract/src";
 
 const root = resolve(import.meta.dir, "..");
 const dist = resolve(root, "apps/web/dist");
 const exampleConfig = resolve(root, "examples/status.config.json");
 const secondConfig = resolve(root, "examples/second-site.config.json");
-const textExtensions = new Set([".css", ".html", ".js", ".json", ".svg"]);
+const textExtensions = new Set([".css", ".html", ".js", ".json", ".svg", ".txt"]);
 
 function filesBelow(directory: string): string[] {
   return readdirSync(directory)
@@ -35,10 +46,43 @@ function assetHash(name: string) {
     .digest("hex");
 }
 
-async function build(config: string) {
+function requireSeparateCharacters(css: string) {
+  const rules = css.match(/[^{}]*\{[^{}]*font-variant-ligatures:none[^{}]*\}/g) ?? [];
+  const isKept = (rule: string) => !/[;{]font:/.test(rule);
+  if (rules.length === 0 || !rules.every(isKept)) {
+    throw new Error("The built styles let the font join characters such as -> into one sign");
+  }
+}
+
+async function verifyProductionKeepsAddressesPrivate() {
+  const directory = mkdtempSync(join(tmpdir(), "status-production-"));
+  const probe = "https://internal-probe.example.net/health";
+  const site = {
+    ...example,
+    deploymentMode: "production",
+    monitoring: {
+      ...example.monitoring,
+      sources: [{ sourceId: "sample", adapter: "https", url: probe }],
+    },
+  } as SiteConfig;
+  try {
+    cpSync(resolve(root, "examples/assets"), join(directory, "assets"), { recursive: true });
+    writeFileSync(join(directory, "site.json"), JSON.stringify(site));
+    writeFileSync(join(directory, "current.json"), JSON.stringify(createStatusFixture({ site })));
+    await build(join(directory, "site.json"), join(directory, "current.json"));
+    rejectMarkers(searchableOutput(), [probe, "internal-probe"]);
+    if (manifest().some((path) => /^(?:v|runtime)\//.test(path))) {
+      throw new Error("A production build contains preview or runtime files");
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+async function build(config: string, snapshot = "") {
   const child = Bun.spawn(["bun", "run", "build"], {
     cwd: root,
-    env: { ...process.env, STATUS_SITE_CONFIG: config, STATUS_SNAPSHOT_PATH: "" },
+    env: { ...process.env, STATUS_SITE_CONFIG: config, STATUS_SNAPSHOT_PATH: snapshot },
     stderr: "inherit",
     stdout: "ignore",
   });
@@ -50,20 +94,34 @@ function requireMarker(output: string, marker: string) {
   if (!output.includes(marker)) throw new Error(`Expected site marker is missing: ${marker}`);
 }
 
+function rejectInlineCode() {
+  const allowed = /^<script(?: type="application\/json"[^>]*| [^>]*\bsrc="\/[^>]*)>$/;
+  for (const path of filesBelow(dist).filter((file) => file.endsWith(".html"))) {
+    const html = readFileSync(path, "utf8").replaceAll(/(<script[^>]*>).*?<\/script>/gs, "$1");
+    const inline = html.match(/<script[^>]*>/g)?.find((tag) => !allowed.test(tag));
+    if (inline || /<style|<[a-z][^>]*\s(?:style|on[a-z]+)=/.test(html)) {
+      throw new Error(`Content security policy blocks inline code in ${relative(dist, path)}`);
+    }
+  }
+}
+
 function rejectMarkers(output: string, markers: string[]) {
   const leaked = markers.find((marker) => output.includes(marker));
   if (leaked) throw new Error(`Cross-site marker leaked into build output: ${leaked}`);
 }
 
 await build(exampleConfig);
+rejectInlineCode();
 const exampleOutput = searchableOutput();
 const exampleManifest = manifest();
 const exampleLogoHash = assetHash("logo-light.svg");
 requireMarker(exampleOutput, "example service");
 requireMarker(exampleOutput, "public-api");
+requireSeparateCharacters(exampleOutput);
 rejectMarkers(exampleOutput, ["northwind cloud", "edge-gateway", "europe/london"]);
 
 await build(secondConfig);
+rejectInlineCode();
 const secondOutput = searchableOutput();
 const secondManifest = manifest();
 const secondLogoHash = assetHash("logo-light.svg");
@@ -78,5 +136,8 @@ if (exampleLogoHash === secondLogoHash) {
   throw new Error("Site logo assets were not isolated");
 }
 
+await verifyProductionKeepsAddressesPrivate();
 await build(exampleConfig);
-console.log("Site isolation verified across two independent builds");
+console.log(
+  "Site isolation verified across two independent builds, and production keeps monitor addresses private",
+);

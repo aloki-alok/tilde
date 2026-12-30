@@ -50,13 +50,14 @@ Do not add `*.test.ts` or `*.spec.ts` files under `src/`.
 
 ## Public status language
 
-The public legend contains exactly three categories:
+The public legend contains exactly four categories:
 
 - `Operational`
-- `Maintenance`
+- `Degraded`
 - `Outage`
+- `Maintenance`
 
-Detailed outage severity stays in incident and machine-readable records. Unknown or stale data is a neutral data-quality condition and must not be relabeled as healthy. Do not add more public status tags to make an internal state visible.
+Say "outage" or "degraded", never "down". Detailed outage severity stays in incident and machine-readable records. Unknown or stale data is a neutral data-quality condition and must not be relabeled as healthy. Do not add more public status tags to make an internal state visible.
 
 ## Import adapters
 

@@ -1,48 +1,29 @@
----
-import type { SiteConfig } from "@uptime-status/domain";
-
-type Props = {
-  site: SiteConfig;
-};
-
-const { site } = Astro.props;
-const enabled = site.subscriptions.enabled;
----
-
-{enabled && <dialog
-  class="subscribe-dialog"
-  data-subscribe-dialog
-  aria-labelledby="subscribe-title"
-  aria-describedby="subscribe-description"
->
-  <form method="dialog">
-    <button class="dialog-close" type="submit" aria-label="Close subscription dialog">Close</button>
-  </form>
-  <div class="dialog-copy">
-    <p class="eyebrow">Status notifications</p>
-    <h2 id="subscribe-title">Get status updates</h2>
-    <p id="subscribe-description">
-      Receive important incident and maintenance updates from {site.displayName}.
-    </p>
+<dialog data-subscribe-dialog aria-labelledby="subscribe-title">
+  <div class="dialog-top">
+    <h2 id="subscribe-title" tabindex="-1">Get status updates</h2>
+    <button type="button" class="button-quiet" data-dialog-close>Close</button>
   </div>
-  <form class="subscribe-form" data-subscribe-form="enabled">
-    <label for="preview-email">Email address</label>
-    <div class="field-row">
-      <input
-        id="preview-email"
-        name="email"
-        type="email"
-        autocomplete="email"
-        spellcheck="false"
-        placeholder="you@company.com"
-        maxlength="254"
-        required
-      />
-      <button type="submit">Subscribe</button>
-    </div>
-    <p class="form-status" data-subscribe-status role="status" aria-live="polite"></p>
-    <p class="form-note">Confirm your address from the email we send. Every update includes an unsubscribe link.</p>
+  <pre class="envelope" aria-hidden="true" data-subscribe-picture hidden></pre>
+  <form data-subscribe-form novalidate>
+    <p>We email you when something breaks, when it is fixed, and before planned maintenance.</p>
+    <label for="subscribe-email">Email address</label>
+    <input
+      id="subscribe-email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      spellcheck="false"
+      placeholder="you@company.com"
+      maxlength="254"
+      required
+      aria-describedby="subscribe-problem"
+    />
+    <p class="problem" id="subscribe-problem" role="alert" data-subscribe-problem></p>
+    <button class="button-main" data-subscribe-send>Send me updates</button>
   </form>
-</dialog>}
-
-{enabled && <script is:inline src="/scripts/subscribe-dialog.js"></script>}
+  <div data-subscribe-sent hidden>
+    <p>We sent a link to <strong data-subscribe-address></strong>. Open it to confirm your address, and updates will start.</p>
+    <button type="button" class="button-main" data-dialog-close>Done</button>
+    <button type="button" class="button-link" data-subscribe-again>Use a different address</button>
+  </div>
+</dialog>

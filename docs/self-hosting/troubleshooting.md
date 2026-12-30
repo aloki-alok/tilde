@@ -82,7 +82,7 @@ This is expected for delivery-disabled sites. Do not enable the form until D1, Q
 
 ## SES or SMTP mail does not send
 
-No delivery adapter exists yet. Follow [Amazon SES gates](ses.md) or [SMTP limitations](smtp.md) when implementation becomes available. Never test by placing credentials in site JSON or shell history.
+SMTP has no sender yet: see [SMTP limitations](smtp.md). For Amazon SES, read the log of `status-api`. `mail.worker_failed` means a send failed, so check the sender, the region, and whether the account is still in the SES sandbox. `mail.feedback_failed` means the feedback queue cannot be read. The checks are in [Amazon SES](ses.md). Never test by placing credentials in site JSON or shell history.
 
 ## History import command is missing
 

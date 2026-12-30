@@ -24,7 +24,6 @@
     "url": "https://community.northwind.example"
   },
   "presentation": {
-    "bannerVariant": "plain",
     "statusCopy": {
       "operational": "Everything is running normally",
       "degraded": "Some systems are running slowly",
@@ -59,7 +58,8 @@
       "group": "Network",
       "sourceId": "demo",
       "monitorRef": "edge-gateway",
-      "showLatency": true
+      "showLatency": true,
+      "icon": "<=>"
     },
     {
       "componentId": "control-panel",
@@ -67,7 +67,8 @@
       "group": "Applications",
       "sourceId": "demo",
       "monitorRef": "control-panel",
-      "showLatency": false
+      "showLatency": false,
+      "icon": "[#]"
     }
   ],
   "subscriptions": {

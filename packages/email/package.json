@@ -11,6 +11,7 @@
     "typecheck": "bunx tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@uptime-status/domain": "workspace:*"
+    "@uptime-status/domain": "workspace:*",
+    "@uptime-status/look": "workspace:*"
   }
 }

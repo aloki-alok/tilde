@@ -1,4 +1,4 @@
-import { Database } from "bun:sqlite";
+import { constants, Database } from "bun:sqlite";
 import { pathToFileURL } from "node:url";
 import {
   createHistoryImportBundle,
@@ -16,6 +16,8 @@ type DailyRow = {
   down: number;
   extras: string | null;
 };
+
+const READ_ONLY_BY_URI = constants.SQLITE_OPEN_READONLY | constants.SQLITE_OPEN_URI;
 
 const REQUIRED_COLUMNS = {
   heartbeat: ["monitor_id", "important", "status", "time"],
@@ -116,7 +118,7 @@ export class UptimeKumaSqliteExtractor implements HistoryExtractor {
     assertSupportedRequest(request);
     const artifactUrl = pathToFileURL(request.artifact.path);
     artifactUrl.searchParams.set("immutable", "1");
-    const database = new Database(artifactUrl.href, { readonly: true, strict: true });
+    const database = new Database(artifactUrl.href, READ_ONLY_BY_URI);
     try {
       database.run("PRAGMA query_only = ON");
       assertSchema(database);

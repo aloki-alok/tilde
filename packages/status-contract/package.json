@@ -10,6 +10,8 @@
     "./notification": "./src/notification.ts",
     "./notification-authoring": "./src/notification-authoring.ts",
     "./subscription": "./src/subscription.ts",
+    "./schema": "./src/schema.ts",
+    "./truth": "./src/truth.ts",
     "./uptime-kuma-export": "./src/uptime-kuma-export.ts"
   },
   "dependencies": {

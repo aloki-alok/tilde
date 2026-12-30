@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Incident, Maintenance, SiteConfig } from "@uptime-status/domain";
 import { renderStatusMail } from "@uptime-status/email";
+import { UPDATE_LABELS } from "@uptime-status/look";
 import type { SubscriptionService } from "../subscriptions/service";
 import type { SqliteSubscriptionRepository } from "../subscriptions/sqlite-repository";
 import type { MailSender } from "./ses";
@@ -34,12 +35,20 @@ function noticeMailEvent(delivery: ClaimedDelivery, site: SiteConfig) {
     if (!name) throw new Error("Notification intent names an unknown component");
     return name;
   });
+  const updates = notice.updates.map((item) => ({
+    label: UPDATE_LABELS[item.state],
+    message: item.message,
+    publishedAt: item.publishedAt,
+  }));
   const eventId = `${delivery.kind}:${delivery.slug}:${delivery.revision}`;
   if (delivery.kind === "maintenance") {
     const maintenance = notice as Maintenance;
     return {
       kind: "maintenance" as const,
       eventId,
+      slug: maintenance.slug,
+      state: maintenance.state,
+      updates,
       title: maintenance.title,
       message: update.message,
       startsAt: maintenance.startsAt,
@@ -52,6 +61,10 @@ function noticeMailEvent(delivery: ClaimedDelivery, site: SiteConfig) {
   return {
     kind: incident.state === "resolved" ? ("resolved" as const) : ("incident" as const),
     eventId,
+    slug: incident.slug,
+    impact: incident.impact,
+    startedAt: incident.startedAt,
+    updates,
     title: incident.title,
     message: update.message,
     publishedAt: update.publishedAt,

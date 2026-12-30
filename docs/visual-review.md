@@ -1,42 +1,52 @@
 # Visual review
 
-This page shows the default example site. Every deployment supplies its own name, component groups, services, links, colors, and identity assets through `status.config.json`. The screenshots contain generated example data and are not evidence of live uptime.
+Every picture here uses generated example data. A deployment brings its own name, services, links, logo and colors through `status.config.json`.
 
-## Light theme
+## Each situation
 
-![Default status overview in the light theme](assets/status-overview-light.png)
+| | |
+| --- | --- |
+| **Operational** ![Green page with the words All good](assets/status-operational.png) | **Maintenance planned** ![Green page with a planned maintenance notice](assets/status-planned.png) |
+| **Under maintenance** ![Blue page with the words Planned work](assets/status-maintenance.png) | **Degraded** ![Amber page with the words Running slow](assets/status-degraded.png) |
+| **Outage** ![Red page with the words Service outage](assets/status-outage.png) | **Data is late** ![Grey page with the words Status delayed](assets/status-delayed.png) |
 
-## Dark theme
+Late or missing data turns the page grey and each service reads "No data". It never reads as healthy.
 
-![Default status overview in the dark theme](assets/status-overview-dark.png)
+## Past incidents
 
-## What visitors see
+![A past incident unfolded in place with its timeline](assets/past-incident.png)
 
-- A single current-state banner with the latest confirmed check time.
-- Exactly three public status categories: Operational, Maintenance, and Outage.
-- Ninety days of history for each component.
-- Response-time charts with exact per-observation details on hover, tap, or keyboard focus.
-- Dedicated incident and maintenance history pages.
-- A subscription action only when the site has a complete delivery configuration.
+## Email sign-up
 
-Missing or delayed monitoring data is shown neutrally. It is never converted to an operational claim.
+| | |
+| --- | --- |
+| ![Sign-up dialog with an email address](assets/sign-up.png) | ![Check your inbox, with an envelope drawn in text](assets/sign-up-sent.png) |
 
-## Review it locally
+## Emails
 
-```sh
-bun install --frozen-lockfile
-bun run dev
-```
+| Confirm | Outage |
+| --- | --- |
+| ![Confirmation email](assets/email-confirm.png) | ![Outage email](assets/email-outage.png) |
 
-Open `http://localhost:4321/v/2/` for the pictured example. The routes under `/v/` exist only in example mode and are excluded from production builds.
+| Fixed | Maintenance |
+| --- | --- |
+| ![Resolved email](assets/email-fixed.png) | ![Maintenance email](assets/email-maintenance.png) |
 
-Review the page at desktop and mobile widths, in both themes, and with reduced motion enabled. Check that:
+## Phone
 
-- The banner, maintenance row, service history, and latency cards share one content gutter.
-- Operational, maintenance, and outage remain distinguishable without relying on color alone.
-- Long service names wrap without horizontal scrolling.
-- Keyboard focus is visible on links, buttons, the theme control, and the subscription dialog.
-- Missing response-time checks remain visible gaps, and graph details stay inside the card at mobile widths.
-- A stale snapshot stops claiming that systems are operational.
+| | |
+| --- | --- |
+| ![Operational page on a phone](assets/phone-operational.png) | ![Outage page on a phone](assets/phone-outage.png) |
 
-Use `bun run check:all` for the complete automated review across Chromium, WebKit, and the 390 px mobile viewport.
+## Review it yourself
+
+Run `bun run dev` and open `http://localhost:4321/v/outage/`. The other names are `operational`, `planned`, `maintenance`, `degraded` and `delayed`. These routes exist only in example mode.
+
+Check each one at desktop and phone width:
+
+- The state is clear without color: the word, the character and the wave shape all change.
+- Long service names wrap, and nothing scrolls sideways.
+- A tap, a hover and the arrow keys all show the details of a day.
+- With reduced motion on, the art stands still.
+
+Run `bun run screenshots` to take every picture on this page again.

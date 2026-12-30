@@ -19,9 +19,8 @@
     "logoAlt": "Example Service"
   },
   "presentation": {
-    "bannerVariant": "classic",
     "statusCopy": {
-      "operational": "All systems operational",
+      "operational": "All systems are operational",
       "degraded": "Some systems are degraded",
       "partialOutage": "Some services are unavailable",
       "majorOutage": "Major service outage",
@@ -29,9 +28,9 @@
       "unknown": "Status data is delayed"
     },
     "semanticColors": {
-      "operational": "#16805c",
+      "operational": "#007f65",
       "maintenance": "#2f6feb",
-      "degraded": "#a56712",
+      "degraded": "#986b00",
       "outage": "#b7433c",
       "unknown": "#65716e"
     }
@@ -54,7 +53,26 @@
       "group": "Services",
       "sourceId": "sample",
       "monitorRef": "public-api",
-      "showLatency": true
+      "showLatency": true,
+      "icon": "{ }"
+    },
+    {
+      "componentId": "webhooks",
+      "name": "Webhooks",
+      "group": "Services",
+      "sourceId": "sample",
+      "monitorRef": "webhooks",
+      "showLatency": false,
+      "icon": "->"
+    },
+    {
+      "componentId": "background-jobs",
+      "name": "Background jobs",
+      "group": "Services",
+      "sourceId": "sample",
+      "monitorRef": "background-jobs",
+      "showLatency": false,
+      "icon": "[>]"
     },
     {
       "componentId": "website",
@@ -62,12 +80,52 @@
       "group": "Web",
       "sourceId": "sample",
       "monitorRef": "website",
-      "showLatency": false
+      "showLatency": false,
+      "icon": "</>"
+    },
+    {
+      "componentId": "documentation",
+      "name": "Documentation",
+      "group": "Web",
+      "sourceId": "sample",
+      "monitorRef": "documentation",
+      "showLatency": false,
+      "icon": "[=]"
     }
   ],
   "subscriptions": {
     "enabled": false,
     "disabledReason": "example-deployment",
     "doubleOptIn": true
+  },
+  "footer": {
+    "sections": [
+      {
+        "heading": "Product",
+        "links": [
+          {
+            "label": "Website",
+            "url": "https://example.com"
+          },
+          {
+            "label": "Documentation",
+            "url": "https://example.com/docs"
+          }
+        ]
+      },
+      {
+        "heading": "Legal",
+        "links": [
+          {
+            "label": "Privacy policy",
+            "url": "https://example.com/privacy"
+          },
+          {
+            "label": "Terms of use",
+            "url": "https://example.com/terms"
+          }
+        ]
+      }
+    ]
   }
 }

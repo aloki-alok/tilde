@@ -38,14 +38,18 @@ export default defineConfig({
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
     },
   ],
-  webServer: {
-    command: `bun run dev --host 127.0.0.1 --port ${port} --ignore-lock`,
+  webServer: [
+    { port, siteConfig: "status.config.json" },
+    { port: port + 1, siteConfig: "email-updates.config.json" },
+  ].map((server) => ({
+    command: `bun run dev --host 127.0.0.1 --port ${server.port} --ignore-lock`,
     cwd: "apps/web",
     env: {
       ASTRO_DEV_BACKGROUND: "0",
+      STATUS_SITE_CONFIG: `../../examples/${server.siteConfig}`,
     },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    url: `http://127.0.0.1:${port}`,
-  },
+    url: `http://127.0.0.1:${server.port}`,
+  })),
 });

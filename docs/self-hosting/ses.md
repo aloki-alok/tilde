@@ -1,6 +1,6 @@
-# Amazon SES gates
+# Amazon SES
 
-Amazon SES transport and production delivery are not implemented. The repository has an in-memory subscriber state service, injectable subscribe and confirm routes, and provider-neutral mail rendering for deterministic tests. It does not provision SES resources, persist subscribers durably, send mail, process provider feedback, or deliver incident updates.
+`status-api` handles sign-ups and sends email through Amazon SES. It keeps subscribers in the monitor's SQLite database, sends a confirmation first, and reads bounces and complaints from an SQS queue. It does not create any AWS resource: you create the sender, the configuration set and the queue.
 
 Keep both subscription acceptance and notification fanout disabled until every applicable gate below has passed in the site's selected AWS account and region.
 
@@ -29,7 +29,25 @@ The site schema accepts SES settings only when subscriptions are enabled:
 }
 ```
 
-The schema, test state service, injectable routes, and provider-neutral renderer consume this shape today. No production repository, SES adapter, queue worker, or feedback processor is wired. Do not enable it on a public site until those paths and the gates below are verified.
+`contactListName` and `topicName` are labels in SES. The subscriber list that counts is in the SQLite database.
+
+## Run it
+
+The Docker image holds `status-api` beside the monitor. Add `--entrypoint status-api` to `docker run`, because the image starts the monitor by default. Use the same `/data` volume and `/site` folder, and set these variables:
+
+| Variable | Value |
+| --- | --- |
+| `STATUS_SITE_CONFIG` | Path to `status.config.json` |
+| `STATUS_SITE_ROOT` | The folder that holds the config and its assets |
+| `STATUS_DATABASE` | The monitor's database file |
+| `STATUS_PUBLIC_BASE_URL` | The page's address, such as `https://status.example.com` |
+| `STATUS_SES_CONFIGURATION_SET` | The SES configuration set |
+| `STATUS_SES_FEEDBACK_QUEUE_URL` | The SQS queue that receives bounces and complaints |
+| `STATUS_LOOKUP_PEPPER`, `STATUS_CONFIRMATION_PEPPER`, `STATUS_UNSUBSCRIBE_PEPPER`, `STATUS_RATE_LIMIT_PEPPER` | Four different random secrets of at least 32 bytes |
+| `STATUS_SUBSCRIPTION_ACCEPTANCE_ENABLED` | `true` to accept sign-ups |
+| `PORT` | Optional. The default is 3000 |
+
+Route `/api/v1/subscriptions` and everything below it to this server from the page's own hostname. Your proxy must set `X-Forwarded-For`, because the sign-up limit counts requests per address.
 
 ## Gate 1: sender readiness
 
@@ -43,9 +61,9 @@ AWS reference: [Creating and verifying identities in Amazon SES](https://docs.aw
 
 ## Gate 2: subscriber safety
 
-- Implement durable pending, active, unsubscribed, and suppressed states.
-- Use double opt-in for every address.
-- Return non-enumerating public responses.
+- Confirm durable pending, active, unsubscribed, and suppressed states.
+- Confirm double opt-in for every address.
+- Confirm that the API returns non-enumerating public responses.
 - Verify confirmation expiry, resend cooldown, and one-click unsubscribe.
 - Ensure logs never contain raw addresses, confirmation tokens, or unsubscribe material.
 - Reconcile local suppression with the SES account-level suppression list.

@@ -52,13 +52,14 @@ export function validateSiteFile(path: string): ValidationResult {
 }
 
 function assetEntries(config: SiteConfig): Array<[string, string]> {
-  const assets: Array<[string, string]> = [
+  const brand: Array<[string, string | undefined]> = [
     ["brand.logoLightPath", config.brand.logoLightPath],
     ["brand.logoDarkPath", config.brand.logoDarkPath],
     ["brand.iconLightPath", config.brand.iconLightPath],
     ["brand.iconDarkPath", config.brand.iconDarkPath],
     ["brand.faviconPath", config.brand.faviconPath],
   ];
+  const assets = brand.filter((entry): entry is [string, string] => entry[1] !== undefined);
   if (config.subscriptions.enabled && config.subscriptions.templates?.logoPath) {
     assets.push(["subscriptions.templates.logoPath", config.subscriptions.templates.logoPath]);
   }

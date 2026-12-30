@@ -76,11 +76,3 @@ export function siteAssetDataUrl(relativePath: string) {
   if (!mimeType) throw new Error(`Unsupported site asset type: ${extname(relativePath)}`);
   return `data:${mimeType};base64,${readFileSync(siteAssetPath(relativePath)).toString("base64")}`;
 }
-
-export function siteVariant() {
-  const selected = site.presentation.bannerVariant ?? "classic";
-  return { classic: "ledger", compact: "signal", plain: "brief" }[selected] as
-    | "ledger"
-    | "signal"
-    | "brief";
-}

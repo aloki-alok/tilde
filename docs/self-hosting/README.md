@@ -20,10 +20,10 @@ bun run status init ./my-status
 bun run status validate ./my-status/status.config.json
 ```
 
-The generated template references `UPTIME_KUMA_CONNECTION`. `doctor` checks that the variable exists, but does not connect to Kuma:
+Then check the files it points at:
 
 ```sh
-UPTIME_KUMA_CONNECTION=local-check-only bun run status doctor ./my-status/status.config.json
+bun run status doctor ./my-status/status.config.json
 ```
 
 Run the available checks before sharing a build:
@@ -67,7 +67,8 @@ This command builds static output only. It does not provision infrastructure, pu
 | Cloudflare subscription state and public routes                         | Available with D1 and Queues                         |
 | Provider-neutral mail rendering and Resend transport                    | Available                                            |
 | Signed Resend bounce and complaint processing                           | Available                                            |
-| SES and SMTP production transports                                      | Planned                                              |
+| Email updates through Amazon SES, with bounce and complaint handling     | Available; the operator creates the AWS resources     |
+| SMTP transport                                                          | Planned                                              |
 | Backup and restore automation                                           | Planned                                              |
 
 Do not expose the current example build as a production status service. Its status and history are synthetic.
@@ -75,9 +76,11 @@ Do not expose the current example build as a production status service. Its stat
 ## Operator guides
 
 - [Configuration](configuration.md)
+- [Run the monitor and publish the page](run-the-monitor.md)
+- [Upgrade a site to the text look](upgrading.md)
 - [AWS preview](aws-preview.md)
 - [Kuma history migration](kuma-history-migration.md)
-- [Amazon SES gates](ses.md)
+- [Amazon SES](ses.md)
 - [SMTP limitations](smtp.md)
 - [Cloudflare and Resend](cloudflare-resend.md)
 - [Backup and restore](backup-restore.md)
