@@ -1,0 +1,13 @@
+---
+interface Props {
+  text: string;
+  label: string;
+  main?: boolean;
+}
+const { text, label, main = false } = Astro.props;
+---
+
+<button type="button" class:list={["copy", main ? "button-main" : "button-outline"]} data-copy={text} hidden>
+  <span data-copy-label>{label}</span>
+  <span data-copy-done aria-live="polite"></span>
+</button>

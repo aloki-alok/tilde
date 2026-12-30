@@ -1,0 +1,22 @@
+{
+  "name": "@tilde/landing",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "6.0.1",
+    "@tilde/domain": "workspace:*",
+    "@tilde/email": "workspace:*",
+    "@tilde/look": "workspace:*",
+    "@tilde/web": "workspace:*",
+    "astro": "7.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10"
+  }
+}

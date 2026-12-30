@@ -23,6 +23,21 @@
         "elysia": "1.4.30",
       },
     },
+    "apps/landing": {
+      "name": "@tilde/landing",
+      "version": "0.1.0",
+      "dependencies": {
+        "@fontsource/jetbrains-mono": "6.0.1",
+        "@tilde/domain": "workspace:*",
+        "@tilde/email": "workspace:*",
+        "@tilde/look": "workspace:*",
+        "@tilde/web": "workspace:*",
+        "astro": "7.3.1",
+      },
+      "devDependencies": {
+        "@astrojs/check": "0.9.10",
+      },
+    },
     "apps/monitor": {
       "name": "@tilde/monitor-app",
       "version": "0.1.0",
@@ -425,6 +440,8 @@
     "@tilde/domain": ["@tilde/domain@workspace:packages/domain"],
 
     "@tilde/email": ["@tilde/email@workspace:packages/email"],
+
+    "@tilde/landing": ["@tilde/landing@workspace:apps/landing"],
 
     "@tilde/look": ["@tilde/look@workspace:packages/look"],
 

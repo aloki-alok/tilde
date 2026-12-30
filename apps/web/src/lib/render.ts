@@ -61,7 +61,7 @@ export function renderNotices(snapshot: StatusSnapshot, view: SiteView) {
           ...incident,
           look,
           label: LOOKS[look].label,
-          lead: `Started ${moment(incident.startedAt, view)} ${affects(incident.affectedComponents)}`,
+          lead: `Started ${moment(incident.startedAt, view)}. ${affects(incident.affectedComponents)}`,
         },
         view,
       );
@@ -74,7 +74,7 @@ export function renderNotices(snapshot: StatusSnapshot, view: SiteView) {
           ...item,
           look: "maintenance",
           label: item.state === "scheduled" ? "Planned maintenance" : "Under maintenance",
-          lead: `${moment(item.startsAt, view)} to ${moment(item.endsAt, view)} ${affects(item.affectedComponents)} ${escapeHtml(item.expectedImpact)}`,
+          lead: `${moment(item.startsAt, view)} to ${moment(item.endsAt, view)}. ${affects(item.affectedComponents)} ${escapeHtml(item.expectedImpact)}`,
         },
         view,
       ),
