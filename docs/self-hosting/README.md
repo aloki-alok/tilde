@@ -67,7 +67,8 @@ This command builds static output only. It does not provision infrastructure, pu
 | Cloudflare subscription state and public routes                         | Available with D1 and Queues                         |
 | Provider-neutral mail rendering and Resend transport                    | Available                                            |
 | Signed Resend bounce and complaint processing                           | Available                                            |
-| SES and SMTP production transports                                      | Planned                                              |
+| Email updates through Amazon SES, with bounce and complaint handling     | Available; the operator creates the AWS resources     |
+| SMTP transport                                                          | Planned                                              |
 | Backup and restore automation                                           | Planned                                              |
 
 Do not expose the current example build as a production status service. Its status and history are synthetic.
@@ -79,7 +80,7 @@ Do not expose the current example build as a production status service. Its stat
 - [Upgrade a site to the text look](upgrading.md)
 - [AWS preview](aws-preview.md)
 - [Kuma history migration](kuma-history-migration.md)
-- [Amazon SES gates](ses.md)
+- [Amazon SES](ses.md)
 - [SMTP limitations](smtp.md)
 - [Cloudflare and Resend](cloudflare-resend.md)
 - [Backup and restore](backup-restore.md)

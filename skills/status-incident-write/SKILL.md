@@ -21,12 +21,14 @@ You draft, and a person publishes. The text goes to every customer, and an email
    - Message: two or three short sentences. What is happening, what the customer can do, and what you are doing.
    - Say "outage", "failing" or "slow". Give the cause only once it is confirmed.
    - Supplier names, hosts, people and customer names stay out.
-4. **Show the draft with its impact, services and start time.** Ask whether to email subscribers. Done when the person approves the exact text.
+4. **Show the draft with its impact and services.** Ask whether to email subscribers. Done when the person approves the exact text.
 5. **Give the person the command to run on the monitor's server.** It asks short questions, shows a preview, and publishes only after they type `PUBLISH`.
 
    ```sh
    docker exec -it <monitor container> status incident open
    ```
+
+   The command sets the start time to the moment it runs. If the problem began earlier, say so in the message, as in "Since 09:19 UTC".
 
    Later steps use `incident update <slug>` and `incident resolve <slug>`. Planned work uses `maintenance schedule`, `update`, `complete` or `cancel`. Add `--notify` only when the person said yes to email.
 6. **Check the page.** Read `https://<status site>/current.json` until the update shows in `activeIncidents`, `scheduledMaintenance` or `recentEvents`. Done when it is there with the approved text.

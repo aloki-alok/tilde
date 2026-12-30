@@ -10,7 +10,7 @@ An open source status page you host yourself. It draws your status in text chara
 | **Maintenance** | **Data is late** |
 | ![Blue page: Planned work](docs/assets/status-maintenance.png) | ![Grey page: Status delayed](docs/assets/status-delayed.png) |
 
-You can tell what is going on from across the room. A healthy page has a big slow wave, an outage is a flat line with static, and maintenance moves in square steps. If the checks stop arriving, the page turns grey and says so. It never claims to be healthy on old data.
+You can tell what is going on from across the room. A healthy page has a big slow wave, an outage is a flat line with static, and maintenance moves in square steps. If the checks stop arriving, the page turns grey and says so. It never claims to be healthy on old data. Until the first live check loads, it says it is still checking.
 
 [See every situation, the emails and the phone view](docs/visual-review.md)
 

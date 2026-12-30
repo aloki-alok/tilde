@@ -84,7 +84,7 @@ Keep delivery disabled until the selected provider and persistence path pass a c
 
 `templates.logoPath` puts a logo in the emails. Email backgrounds are dark, so use a light-colored PNG. Without it, the emails show `displayName` as text.
 
-The schema accepts SES, SMTP, and Resend settings. The Cloudflare runtime currently supports Resend with D1 and Queues. See [Cloudflare and Resend](cloudflare-resend.md) before changing `enabled` to `true`.
+The schema accepts SES, SMTP, and Resend settings. Amazon SES works with the server in this repo, and Resend works with the Cloudflare Worker. SMTP has no sender yet. Read [Amazon SES](ses.md) or [Cloudflare and Resend](cloudflare-resend.md) before changing `enabled` to `true`.
 
 ## Snapshot input
 
