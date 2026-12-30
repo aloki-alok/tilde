@@ -192,7 +192,6 @@ for (const [name, damage] of Object.entries(damaged)) {
 }
 
 test("a refresh keeps the day a keyboard user is reading", async ({ page }) => {
-  await page.clock.install();
   await serve(page, () => {});
   await page.goto("/");
   await expect(page.locator("[data-checked]")).toContainText("Last checked");
@@ -210,7 +209,7 @@ test("a refresh keeps the day a keyboard user is reading", async ({ page }) => {
       downMinutes: 43,
     });
   });
-  await page.clock.runFor(61_000);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(bar.locator("i").last()).toHaveClass(/mark-outage/);
   await expect(bar).toBeFocused();
   await expect(bar).toHaveAttribute("aria-valuetext", day ?? "");
