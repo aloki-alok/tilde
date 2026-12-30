@@ -54,6 +54,7 @@ Type PUBLISH to make this public,
 or press Enter to cancel: PUBLISH`;
 
 export const QUICK_START = [
+  "mkdir -p my-status",
   "docker run -d --name status -p 8080:8080 \\",
   "  --restart unless-stopped \\",
   "  -v ./my-status:/status \\",
