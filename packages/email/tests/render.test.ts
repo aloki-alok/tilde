@@ -19,7 +19,7 @@ const site = {
       topicName: "incidents",
     },
     templates: {
-      logoPath: "./assets/logo-light.svg",
+      logoPath: "./assets/logo-light.png",
       headerMedia: { path: "./assets/wave.gif", alt: "A calm status wave" },
       subjectPrefix: "Example updates",
       incidentEmoticon: ":(",
@@ -75,6 +75,54 @@ describe("status mail renderer", () => {
     expect(mail.messageId).toBe("example-service:delivery-person-001");
     expect(mail.text).toContain("Affected services: Public API");
     expect(mail.html).toContain("Affected services");
+  });
+
+  test("sends when the site writes its own addresses with capitals", () => {
+    const { subscriptions } = site;
+    if (!subscriptions.enabled) throw new Error("The test site sends email");
+    const mail = renderStatusMail({
+      site: {
+        ...site,
+        subscriptions: {
+          ...subscriptions,
+          delivery: {
+            ...subscriptions.delivery,
+            senderEmail: "Status@Example.com",
+            replyToEmail: "Help@Example.com",
+          },
+        },
+      },
+      recipient: "person@example.com",
+      publicBaseUrl: "https://status.example.com",
+      event: {
+        kind: "confirmation",
+        eventId: "confirm-001",
+        token: "secret.token",
+        expiresAt: "2026-09-08T11:00:00Z",
+      },
+    });
+    expect(mail.from.email).toBe("Status@Example.com");
+    expect(mail.replyTo).toBe("Help@Example.com");
+  });
+
+  test("names every service when an outage touches all of them", () => {
+    const services = Array.from({ length: 200 }, (_, index) => `Service ${index + 1}`);
+    const mail = renderStatusMail({
+      site,
+      recipient: "person@example.com",
+      publicBaseUrl: "https://status.example.com",
+      unsubscribeToken: "unsubscribe-token",
+      deliveryId: "delivery-all-001",
+      event: {
+        kind: "incident",
+        eventId: "incident-all",
+        title: "Everything is failing",
+        message: "We are looking for the cause.",
+        publishedAt: "2026-09-08T10:00:00Z",
+        affectedServices: services,
+      },
+    });
+    expect(mail.text).toContain(`Affected services: ${services.join(", ")}`);
   });
 
   test("shows scheduled window and services in both maintenance alternatives", () => {

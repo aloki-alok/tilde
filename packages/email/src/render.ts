@@ -116,6 +116,11 @@ function normalizedAddress(value: string, name: string) {
   return normalized;
 }
 
+function siteAddress(value: string, name: string) {
+  if (!normalizeEmail(value)) throw new Error(`${name} must be an email address`);
+  return value;
+}
+
 function isoTimestamp(value: string, name: string) {
   if (!ISO_TIMESTAMP.test(value) || Number.isNaN(Date.parse(value))) {
     throw new Error(`${name} must be an ISO timestamp`);
@@ -198,7 +203,6 @@ function eventDetails(site: SiteConfig, event: MailEvent) {
   const details: Array<[string, string]> = [];
   if (event.kind === "resolved" && onlyService(event)) details.push(["Incident", event.title]);
   if (event.affectedServices?.length) {
-    if (event.affectedServices.length > 20) throw new Error("Too many affected services");
     const names = event.affectedServices.map((name) => {
       if (name.length > 120) throw new Error("Affected service name is too long");
       return safeHeaderValue(name, "Affected service");
@@ -342,11 +346,11 @@ export function renderStatusMail(input: RenderMailInput): RenderedMail {
     category: input.event.kind,
     from: {
       name: safeHeaderValue(selectedDelivery.senderName ?? input.site.displayName, "Sender name"),
-      email: normalizedAddress(selectedDelivery.senderEmail, "Sender email"),
+      email: siteAddress(selectedDelivery.senderEmail, "Sender email"),
     },
     ...(selectedDelivery.replyToEmail
       ? {
-          replyTo: normalizedAddress(selectedDelivery.replyToEmail, "Reply-to email"),
+          replyTo: siteAddress(selectedDelivery.replyToEmail, "Reply-to email"),
         }
       : {}),
     to: recipient,

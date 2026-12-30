@@ -54,6 +54,7 @@ describe("createScheduler", () => {
       onCheck: (target) => {
         calls.push(target.id);
       },
+      onError: () => {},
       setTimeoutImpl: fakeTimers.setTimeoutImpl,
       clearTimeoutImpl: fakeTimers.clearTimeoutImpl,
     });
@@ -76,6 +77,7 @@ describe("createScheduler", () => {
           calls.push(target.id);
           resolvers.push(resolve);
         }),
+      onError: () => {},
       setTimeoutImpl: fakeTimers.setTimeoutImpl,
       clearTimeoutImpl: fakeTimers.clearTimeoutImpl,
     });
@@ -102,6 +104,7 @@ describe("createScheduler", () => {
       onCheck: (target) => {
         calls.push(target.id);
       },
+      onError: () => {},
       setTimeoutImpl: fakeTimers.setTimeoutImpl,
       clearTimeoutImpl: fakeTimers.clearTimeoutImpl,
     });

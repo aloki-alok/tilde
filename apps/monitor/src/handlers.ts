@@ -7,7 +7,7 @@ import type { MonitorTarget } from "./targets";
 
 const DAY_SECONDS = 86_400;
 
-function errorMessage(err: unknown) {
+export function errorMessage(err: unknown) {
   return err instanceof Error ? err.message : String(err);
 }
 

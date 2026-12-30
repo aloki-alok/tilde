@@ -57,6 +57,12 @@ const FooterSchema = Type.Object(
   { additionalProperties: false },
 );
 
+const PAGE_IMAGE = {
+  ending: /\.(ico|png|svg|webp|jpe?g|gif)$/i,
+  names: "an ICO, PNG, SVG, WebP, JPEG or GIF",
+};
+const MAIL_IMAGE = { ending: /\.(png|jpe?g|gif)$/i, names: "a PNG, JPEG or GIF" };
+
 const AssetPathSchema = Type.String({ minLength: 3, maxLength: 300, pattern: "^\\./" });
 
 const TextIconSchema = Type.String({ pattern: "^[!-~](?:[ -~]?[!-~])?$" });
@@ -138,7 +144,7 @@ const EmailTemplateSchema = Type.Object(
           path: Type.String({
             minLength: 7,
             maxLength: 300,
-            pattern: "^\\./.*\\.(gif|png|jpg|jpeg)$",
+            pattern: "^\\./",
           }),
           alt: Type.String({ minLength: 1, maxLength: 160, pattern: "\\S" }),
         },
@@ -422,25 +428,31 @@ export function siteConfigIssues(input: unknown): SiteConfigIssue[] {
     }
   });
 
-  const paths: Array<[string, string | undefined]> = [
-    ["/brand/logoLightPath", config.brand.logoLightPath],
-    ["/brand/logoDarkPath", config.brand.logoDarkPath],
-    ["/brand/iconLightPath", config.brand.iconLightPath],
-    ["/brand/iconDarkPath", config.brand.iconDarkPath],
-    ["/brand/faviconPath", config.brand.faviconPath],
+  const paths: Array<[string, string | undefined, typeof PAGE_IMAGE]> = [
+    ["/brand/logoLightPath", config.brand.logoLightPath, PAGE_IMAGE],
+    ["/brand/logoDarkPath", config.brand.logoDarkPath, PAGE_IMAGE],
+    ["/brand/iconLightPath", config.brand.iconLightPath, PAGE_IMAGE],
+    ["/brand/iconDarkPath", config.brand.iconDarkPath, PAGE_IMAGE],
+    ["/brand/faviconPath", config.brand.faviconPath, PAGE_IMAGE],
   ];
   if (config.subscriptions.enabled && config.subscriptions.templates?.logoPath) {
-    paths.push(["/subscriptions/templates/logoPath", config.subscriptions.templates.logoPath]);
+    paths.push([
+      "/subscriptions/templates/logoPath",
+      config.subscriptions.templates.logoPath,
+      MAIL_IMAGE,
+    ]);
   }
   if (config.subscriptions.enabled && config.subscriptions.templates?.headerMedia) {
     paths.push([
       "/subscriptions/templates/headerMedia/path",
       config.subscriptions.templates.headerMedia.path,
+      MAIL_IMAGE,
     ]);
   }
-  for (const [path, value] of paths) {
-    if (value !== undefined && !isSafeRelativePath(value))
-      add(path, "must be a safe ./ relative path");
+  for (const [path, value, image] of paths) {
+    if (value === undefined) continue;
+    if (!isSafeRelativePath(value)) add(path, "must be a safe ./ relative path");
+    else if (!image.ending.test(value)) add(path, `must be ${image.names}`);
   }
 
   if (config.deploymentMode === "production") {

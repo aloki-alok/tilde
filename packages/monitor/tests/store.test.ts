@@ -1,5 +1,8 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { CHECK_RETENTION_DAYS, MonitorStore } from "../src/store";
 
 const DAY = 86_400;
@@ -165,5 +168,26 @@ describe("MonitorStore", () => {
     expect(row.import_id).toBe("imp-1");
     expect(row.state).toBe("major_outage");
     expect(row.uptime).toBe(42);
+  });
+
+  test("waits for another process to finish writing", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "store-lock-"));
+    const path = join(folder, "monitor.db");
+    const store = new MonitorStore(path);
+    const writer = Bun.spawn(
+      [
+        process.execPath,
+        "-e",
+        `const { Database } = require("bun:sqlite"); const db = new Database(${JSON.stringify(path)});
+         db.exec("BEGIN IMMEDIATE"); console.log("locked"); Bun.sleepSync(300); db.exec("COMMIT");`,
+      ],
+      { stdout: "pipe" },
+    );
+    await writer.stdout.getReader().read();
+    store.recordCheck({ componentId: "c1", observedAt: START, status: 1 });
+    expect(store.db.query("SELECT count(*) AS count FROM checks").get()).toEqual({ count: 1 });
+    await writer.exited;
+    store.db.close();
+    rmSync(folder, { recursive: true });
   });
 });
