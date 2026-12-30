@@ -1,6 +1,7 @@
 import { type SiteConfig, siteConfigIssues } from "@tilde/domain";
 import { MonitorStore } from "@tilde/monitor";
-import { createMonitorApp } from "./app";
+import { createMonitorApp, publishSeconds } from "./app";
+import { errorMessage } from "./handlers";
 import { runOperator } from "./operator";
 import { createFilesystemSink } from "./sink";
 
@@ -41,10 +42,6 @@ async function readSiteConfig(path: string): Promise<SiteConfig> {
   return parsed as SiteConfig;
 }
 
-function errorMessage(err: unknown) {
-  return err instanceof Error ? err.message : String(err);
-}
-
 async function main() {
   const operatorFlag = process.argv.indexOf("--operator");
   if (operatorFlag !== -1) {
@@ -59,7 +56,7 @@ async function main() {
   const siteConfigPath = requireEnv("STATUS_SITE_CONFIG");
   const databasePath = requireEnv("STATUS_DATABASE");
   const outputDir = requireEnv("STATUS_OUTPUT_DIR");
-  const publishIntervalSeconds = Number(process.env.STATUS_PUBLISH_INTERVAL_SECONDS ?? 60);
+  const publishIntervalSeconds = publishSeconds(process.env.STATUS_PUBLISH_INTERVAL_SECONDS);
 
   const site = await readSiteConfig(siteConfigPath);
   const store = new MonitorStore(databasePath);
@@ -83,5 +80,8 @@ async function main() {
 }
 
 if (import.meta.main) {
-  main();
+  main().catch((error) => {
+    console.error(errorMessage(error));
+    process.exit(1);
+  });
 }

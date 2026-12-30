@@ -5,6 +5,7 @@ type TimerHandle = unknown;
 export type CreateSchedulerOptions<T extends SchedulerTarget> = {
   targets: T[];
   onCheck: (target: T) => void | Promise<void>;
+  onError: (target: T, error: unknown) => void;
   setTimeoutImpl?: (callback: () => void, ms: number) => TimerHandle;
   clearTimeoutImpl?: (handle: TimerHandle) => void;
 };
@@ -13,6 +14,7 @@ export function createScheduler<T extends SchedulerTarget>(options: CreateSchedu
   const {
     targets,
     onCheck,
+    onError,
     setTimeoutImpl = setTimeout as (callback: () => void, ms: number) => TimerHandle,
     clearTimeoutImpl = clearTimeout as (handle: TimerHandle) => void,
   } = options;
@@ -35,7 +37,7 @@ export function createScheduler<T extends SchedulerTarget>(options: CreateSchedu
       inFlight.add(target.id);
       Promise.resolve()
         .then(() => onCheck(target))
-        .catch(() => {})
+        .catch((error) => onError(target, error))
         .finally(() => inFlight.delete(target.id));
     }
     scheduleNext(target, intervalMs);
