@@ -4,7 +4,6 @@ import type {
   SubscriberRecord,
   SubscriptionCommit,
   SubscriptionCommitResult,
-  SubscriptionRepository,
 } from "./repository";
 
 const SCHEMA = `
@@ -49,7 +48,7 @@ function decode(row: StoredRecord | null): SubscriberRecord | null {
   return row ? (JSON.parse(row.body) as SubscriberRecord) : null;
 }
 
-export class SqliteSubscriptionRepository implements SubscriptionRepository {
+export class SqliteSubscriptionRepository {
   constructor(private readonly db: Database) {
     db.exec(SCHEMA);
     db.exec("PRAGMA busy_timeout = 5000;");

@@ -53,7 +53,7 @@ The full checklist is in [Amazon SES](ses.md).
 
 ## The history import is refused
 
-The import reads a backup of an Uptime Kuma 2.2.0 SQLite database, never a live one. It refuses a day that the database already has, so import before the first start. Every step is in [Bring your history from Uptime Kuma](kuma-history-migration.md).
+The import reads a backup of an Uptime Kuma 2 SQLite database, never a live one. The error names the service or monitor to fix, and nothing is written until every pair is right. Every step is in [Bring your history from Uptime Kuma](kuma-history-migration.md).
 
 ## Report a problem
 

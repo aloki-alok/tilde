@@ -79,19 +79,8 @@ function assetEntries(config: SiteConfig): Array<[string, string]> {
   return assets;
 }
 
-function environmentSecretEntries(config: SiteConfig): Array<[string, string]> {
-  const secrets: Array<[string, string]> = [];
-  config.monitoring.sources.forEach((source, index) => {
-    if (source.adapter === "uptime-kuma" && source.connection.provider === "environment") {
-      secrets.push([`monitoring.sources.${index}.connection`, source.connection.reference]);
-    }
-  });
-  return secrets;
-}
-
 export function doctorSite(options: {
   sitePath: string;
-  environment?: Record<string, string | undefined>;
   bunVersion?: string;
   expectedBunVersion?: string;
 }): Check[] {
@@ -131,16 +120,6 @@ export function doctorSite(options: {
     });
   }
 
-  const environment = options.environment ?? process.env;
-  for (const [name, variable] of environmentSecretEntries(result.config)) {
-    const present =
-      typeof environment[variable] === "string" && environment[variable]?.trim() !== "";
-    checks.push({
-      name: `Secret ${name}`,
-      ok: present,
-      message: present ? `${variable} is set` : `${variable} is not set`,
-    });
-  }
   return checks;
 }
 

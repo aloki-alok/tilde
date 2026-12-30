@@ -8,13 +8,10 @@
     "./sink": "./src/sink.ts"
   },
   "scripts": {
-    "start": "bun src/index.ts",
-    "test": "bun test",
-    "typecheck": "bunx tsc --noEmit -p tsconfig.json"
+    "start": "bun src/index.ts"
   },
   "dependencies": {
     "@tilde/domain": "workspace:*",
-    "@tilde/monitor": "workspace:*",
-    "@tilde/snapshot": "workspace:*"
+    "@tilde/monitor": "workspace:*"
   }
 }

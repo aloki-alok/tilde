@@ -13,6 +13,5 @@ const exitCode = await build.exited;
 if (exitCode !== 0) process.exit(exitCode);
 
 if (site.deploymentMode === "production") {
-  for (const folder of ["v", "runtime"])
-    rmSync(resolve(webRoot, "dist", folder), { recursive: true, force: true });
+  rmSync(resolve(webRoot, "dist/v"), { recursive: true, force: true });
 }

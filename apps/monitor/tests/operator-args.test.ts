@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { parseKumaServices } from "../src/kuma-history";
 import { parseOperatorArgs } from "../src/operator";
 
 test("operator mail requires an explicit flag on a publishing command", () => {
@@ -18,4 +19,15 @@ test("operator mail requires an explicit flag on a publishing command", () => {
   });
   expect(() => parseOperatorArgs(["incident", "list", "--notify"])).toThrow();
   expect(() => parseOperatorArgs(["incident", "open", "--notify", "--notify"])).toThrow();
+});
+
+test("a history import maps each service to one Kuma monitor", () => {
+  expect(parseKumaServices(["api=11", "website=12"])).toEqual([
+    { componentId: "api", monitorId: "11" },
+    { componentId: "website", monitorId: "12" },
+  ]);
+  expect(() => parseKumaServices([])).toThrow("service=monitor");
+  expect(() => parseKumaServices(["api"])).toThrow("service=monitor");
+  expect(() => parseKumaServices(["api=x"])).toThrow("service=monitor");
+  expect(() => parseKumaServices(["api=11", "api=12"])).toThrow("only once");
 });

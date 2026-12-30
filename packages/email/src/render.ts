@@ -1,6 +1,6 @@
 import { type SiteConfig, validateSiteConfig } from "@tilde/domain/site";
 import { normalizeEmail } from "@tilde/domain/subscription";
-import { duration, type LookName, lookFor, pagePalette } from "@tilde/look";
+import { duration, formatDate, formatTime, type LookName, lookFor, pagePalette } from "@tilde/look";
 import { type MailWord, mailArt } from "./art";
 
 const ISO_TIMESTAMP =
@@ -189,21 +189,8 @@ function eventScene(event: MailEvent): { look: LookName; word: MailWord } {
 }
 
 function siteTime(site: SiteConfig, iso: string) {
-  const moment = new Date(isoTimestamp(iso, "Event time"));
-  const date = new Intl.DateTimeFormat(site.locale, {
-    timeZone: site.timeZone,
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(moment);
-  const time = new Intl.DateTimeFormat(site.locale, {
-    timeZone: site.timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZoneName: "short",
-  }).format(moment);
-  return `${date}, ${time}`;
+  const moment = isoTimestamp(iso, "Event time");
+  return `${formatDate(moment, site.locale, site.timeZone)}, ${formatTime(moment, site.locale, site.timeZone)}`;
 }
 
 function eventDetails(site: SiteConfig, event: MailEvent) {

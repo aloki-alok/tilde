@@ -3,7 +3,7 @@ import {
   rollUpDay as computeRollUpDay,
   confirmedDownIntervals,
   type UptimeCheckRow,
-} from "@tilde/uptime-math";
+} from "./uptime-math";
 
 export const ROLLUP_VERSION = 1;
 
@@ -184,27 +184,9 @@ export class MonitorStore {
     const dailyCutoffDate = isoDate(todayStart - dailyDays * DAY_SECONDS);
     const checksCutoffTs = todayStart - CHECK_RETENTION_DAYS * DAY_SECONDS;
 
-    this.db.exec("BEGIN");
-    try {
-      const daily = (
-        this.db.query(`SELECT COUNT(*) AS n FROM daily WHERE date < ?`).get(dailyCutoffDate) as {
-          n: number;
-        }
-      ).n;
-      const checks = (
-        this.db
-          .query(`SELECT COUNT(*) AS n FROM checks WHERE observed_at < ?`)
-          .get(checksCutoffTs) as {
-          n: number;
-        }
-      ).n;
-      this.db.run(`DELETE FROM daily WHERE date < ?`, [dailyCutoffDate]);
-      this.db.run(`DELETE FROM checks WHERE observed_at < ?`, [checksCutoffTs]);
-      this.db.exec("COMMIT");
-      return { daily, checks };
-    } catch (err) {
-      this.db.exec("ROLLBACK");
-      throw err;
-    }
+    return this.db.transaction(() => ({
+      daily: this.db.run("DELETE FROM daily WHERE date < ?", [dailyCutoffDate]).changes,
+      checks: this.db.run("DELETE FROM checks WHERE observed_at < ?", [checksCutoffTs]).changes,
+    }))();
   }
 }

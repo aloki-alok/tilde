@@ -12,8 +12,6 @@ type TimerHandle = unknown;
 export type CreateSchedulerOptions<T extends SchedulerTarget> = {
   targets: T[];
   onCheck: (target: T) => void | Promise<void>;
-  /** Accepted for API symmetry with checker's fetch injection; scheduling itself is delay-based. */
-  now?: () => number;
   setTimeoutImpl?: (callback: () => void, ms: number) => TimerHandle;
   clearTimeoutImpl?: (handle: TimerHandle) => void;
 };

@@ -49,9 +49,9 @@ export function createMonitorApp(options: MonitorAppOptions) {
   });
 
   let publishTimer: TimerHandle = null;
-  let publishRunning = false;
+  let running = false;
   function schedulePublish() {
-    if (!publishRunning) return;
+    if (!running) return;
     publishTimer = setTimeoutImpl(async () => {
       await publish();
       schedulePublish();
@@ -59,9 +59,8 @@ export function createMonitorApp(options: MonitorAppOptions) {
   }
 
   let pruneTimer: TimerHandle = null;
-  let pruneRunning = false;
   function schedulePrune() {
-    if (!pruneRunning) return;
+    if (!running) return;
     pruneTimer = setTimeoutImpl(() => {
       pruneOnce();
       schedulePrune();
@@ -75,17 +74,15 @@ export function createMonitorApp(options: MonitorAppOptions) {
   function start() {
     pruneOnce();
     scheduler.start();
-    publishRunning = true;
+    running = true;
     schedulePublish();
-    pruneRunning = true;
     schedulePrune();
   }
 
   function stop() {
     scheduler.stop();
-    publishRunning = false;
+    running = false;
     if (publishTimer !== null) clearTimeoutImpl(publishTimer);
-    pruneRunning = false;
     if (pruneTimer !== null) clearTimeoutImpl(pruneTimer);
   }
 

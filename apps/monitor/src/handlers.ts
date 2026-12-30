@@ -2,9 +2,9 @@
 // injected deps, so tests can call it directly without touching a scheduler or a real clock.
 import type { SiteConfig } from "@tilde/domain";
 import { check, type MonitorStore } from "@tilde/monitor";
-import { buildSnapshotFromStore } from "@tilde/snapshot";
 import { CuratedStore } from "./curated";
 import type { PublishSink } from "./sink";
+import { buildSnapshotFromStore } from "./snapshot";
 import type { MonitorTarget } from "./targets";
 
 const DAY_SECONDS = 86_400;
