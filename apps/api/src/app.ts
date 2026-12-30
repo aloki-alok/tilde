@@ -181,7 +181,9 @@ export function createApp(dependencies: AppDependencies = {}) {
       });
     })
     .post(UNSUBSCRIBE_PATH, async ({ body, request }) => {
+      const fields = body && typeof body === "object" && !Array.isArray(body) ? body : {};
       const machineRequest =
+        queryValue(fields, "List-Unsubscribe") === "One-Click" ||
         request.headers.get("list-unsubscribe-post") === "List-Unsubscribe=One-Click";
       const unavailable = () => {
         if (machineRequest) {
@@ -216,7 +218,6 @@ export function createApp(dependencies: AppDependencies = {}) {
         return redirect("/subscriptions/unsubscribe-invalid/");
       }
 
-      const fields = body && typeof body === "object" && !Array.isArray(body) ? body : {};
       const token = machineRequest
         ? typeof queryValue(fields, "List-Unsubscribe") === "string" &&
           queryValue(fields, "List-Unsubscribe") === "One-Click"
