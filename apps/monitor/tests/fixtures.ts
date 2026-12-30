@@ -1,6 +1,5 @@
 import type { SiteConfig } from "@tilde/domain";
 
-/** Minimal valid SiteConfig with one https source bound to one component. */
 export function testSite(): SiteConfig {
   return {
     schemaVersion: "1.0.0",

@@ -2,7 +2,6 @@ import { FormatRegistry, type Static, Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import { deriveOverallStatus } from "./truth";
 
-/** Days of daily history the public page renders. Retention may never fall below this. */
 export const PUBLIC_HISTORY_WINDOW_DAYS = 90;
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;

@@ -1,6 +1,3 @@
-// Wires the scheduler and the two timer loops (publish, daily prune) onto the injected
-// deps. Kept separate from index.ts so tests can drive it with fake timers instead of
-// real ones, and so index.ts stays a thin "read env, build real deps, call this" shim.
 import type { SiteConfig } from "@tilde/domain";
 import { createScheduler, type MonitorStore } from "@tilde/monitor";
 import { createCheckHandler, createPruner, createPublisher, type Logger } from "./handlers";

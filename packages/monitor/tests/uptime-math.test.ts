@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { confirmedDownIntervals, rollUpDay } from "../src/uptime-math";
 
 const DAY = 86_400;
-const START = 1_788_220_800; // 2026-09-01T00:00:00Z (UTC day boundary)
+const START = 1_788_220_800;
 
 describe("rollUpDay", () => {
   test("fully-up day is operational with 100% uptime", () => {

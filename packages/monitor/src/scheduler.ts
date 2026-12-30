@@ -1,12 +1,5 @@
-// Fires one check per target on its own cadence. Jittered so N targets sharing
-// an interval don't all fire on the same tick, and never lets a slow check for
-// a target overlap with that target's next tick.
-
 export type SchedulerTarget = { id: string; intervalSeconds: number };
 
-// unknown, not ReturnType<typeof setTimeout>: Bun's global setTimeout and a fake
-// test timer don't agree on one handle type, and callers only ever pass it back
-// to their own paired clearTimeoutImpl.
 type TimerHandle = unknown;
 
 export type CreateSchedulerOptions<T extends SchedulerTarget> = {

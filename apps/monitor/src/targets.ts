@@ -1,5 +1,3 @@
-// Maps status.config.json's monitoring.sources (adapter "https") onto scheduler targets,
-// each carrying every component bound to that source by sourceId.
 import type { SiteConfig } from "@tilde/domain";
 import type { SchedulerTarget } from "@tilde/monitor";
 
@@ -17,8 +15,6 @@ export function buildMonitorTargets(site: SiteConfig): MonitorTarget[] {
     .map((source) => ({
       id: source.sourceId,
       url: source.url,
-      // timeoutMs/acceptedStatus/confirmRetries stay undefined when absent: checker.ts
-      // already applies the documented defaults (10000 / ["200-299"] / 1), no need to repeat them.
       timeoutMs: source.timeoutMs,
       acceptedStatus: source.acceptedStatus,
       confirmRetries: source.confirmRetries,

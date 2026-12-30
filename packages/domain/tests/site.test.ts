@@ -410,7 +410,6 @@ describe("site configuration", () => {
   });
 
   test("rejects a retention key that is no longer configurable", () => {
-    // checkDays was removed: raw-check retention is a constant, not a setting.
     expect(
       siteConfigIssues({
         ...example,

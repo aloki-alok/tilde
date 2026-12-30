@@ -126,7 +126,6 @@ describe("buildSnapshotFromStore", () => {
     const now = () => new Date("2026-09-10T12:00:00.000Z");
 
     insertDaily(store, "component-1", "2026-09-08", { state: "operational" });
-    // 2026-09-09 is deliberately left absent.
 
     const snapshot = buildSnapshotFromStore({ store, site: config, now });
     const missingDay = snapshot.components[0]?.history.find((day) => day.date === "2026-09-09");
@@ -172,7 +171,7 @@ describe("buildSnapshotFromStore", () => {
 
     store.recordCheck({
       componentId: "component-1",
-      observedAt: sec("2026-09-10T08:00:00.000Z"), // outside the window: must be excluded
+      observedAt: sec("2026-09-10T08:00:00.000Z"),
       status: 1,
       responseMs: 999,
     });
@@ -184,19 +183,19 @@ describe("buildSnapshotFromStore", () => {
     });
     store.recordCheck({
       componentId: "component-1",
-      observedAt: sec("2026-09-10T09:58:40.000Z"), // same minute bucket as the previous check
+      observedAt: sec("2026-09-10T09:58:40.000Z"),
       status: 1,
       responseMs: 200,
     });
     store.recordCheck({
       componentId: "component-1",
-      observedAt: sec("2026-09-10T09:59:00.000Z"), // down: no real sample, must not fabricate a point
+      observedAt: sec("2026-09-10T09:59:00.000Z"),
       status: 0,
       responseMs: null,
     });
     store.recordCheck({
       componentId: "component-1",
-      observedAt: sec("2026-09-10T10:00:45.000Z"), // newest check, anchors the window
+      observedAt: sec("2026-09-10T10:00:45.000Z"),
       status: 1,
       responseMs: 60,
     });

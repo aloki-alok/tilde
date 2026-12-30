@@ -42,14 +42,10 @@ function longestOverlapSeconds(intervals: Interval[], start: number, end: number
 }
 
 export type RollUpDayInput = {
-  /** UTC day-start, unix seconds. */
   start: number;
   intervals: Interval[];
-  /** Count of maintenance windows touching the day; defaults to 0. */
   maintenance?: number;
-  /** Count of "up" samples in the day (gates avgMs). */
   up: number;
-  /** Average response time for the day. */
   ping: number;
 };
 
