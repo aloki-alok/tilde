@@ -2,7 +2,7 @@
 
 The monitor checks every `https` source in your config and writes `current.json` once a minute. The page is static files, and visitors' browsers read `current.json` from the same address.
 
-You need a small server with Docker, a static host, and a valid `status.config.json`.
+You need a small x86-64 server with Docker, a checkout of this repository with `bun install --frozen-lockfile` done, a static host, and a valid `status.config.json`.
 
 1. Build the image.
 
@@ -37,6 +37,10 @@ You need a small server with Docker, a static host, and a valid `status.config.j
 5. Upload `apps/web/dist` to your static host.
 6. Every minute, copy the monitor's `current.json` to the root of that host. Send it with `Cache-Control: no-cache`.
 7. Open the page and wait two minutes. "Last checked" must stay under a minute or two. If it grows, step 6 is not running.
+
+## Add or remove a service
+
+Change `status.config.json`, restart the monitor, then repeat steps 3 to 5. Until you upload the new page, the old one refuses the new data and says that its status is delayed.
 
 ## Post an incident
 

@@ -59,7 +59,7 @@ Set your five colors, and the page and the emails work out every other shade and
 | --- | --- | --- |
 | Page | Static files | Any static host |
 | Monitor | Checks your services and publishes `current.json` | A small server, with Docker |
-| Email updates | Sign-ups and delivery | The monitor's server with Amazon SES, or a Cloudflare Worker with Resend |
+| Email updates | Sign-ups and delivery | The monitor's server with Amazon SES. A Cloudflare Worker with Resend can take sign-ups, but does not send incident emails yet |
 
 Start with the [self-hosting guide](docs/self-hosting/README.md). It says what is ready and what is still planned. Moving from Uptime Kuma? You can [bring your history](docs/self-hosting/kuma-history-migration.md).
 

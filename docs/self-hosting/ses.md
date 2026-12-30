@@ -33,7 +33,7 @@ The site schema accepts SES settings only when subscriptions are enabled:
 
 ## Run it
 
-The Docker image holds `status-api` beside the monitor. Start it with the same `/data` volume and `/site` folder, and with these variables:
+The Docker image holds `status-api` beside the monitor. Add `--entrypoint status-api` to `docker run`, because the image starts the monitor by default. Use the same `/data` volume and `/site` folder, and set these variables:
 
 | Variable | Value |
 | --- | --- |
