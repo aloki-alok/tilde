@@ -39,17 +39,27 @@ export default defineConfig({
     },
   ],
   webServer: [
-    { port, siteConfig: "status.config.json" },
-    { port: port + 1, siteConfig: "email-updates.config.json" },
-  ].map((server) => ({
-    command: `bun run dev --host 127.0.0.1 --port ${server.port} --ignore-lock`,
-    cwd: "apps/web",
-    env: {
-      ASTRO_DEV_BACKGROUND: "0",
-      STATUS_SITE_CONFIG: `../../examples/${server.siteConfig}`,
+    ...[
+      { port, siteConfig: "status.config.json" },
+      { port: port + 1, siteConfig: "email-updates.config.json" },
+    ].map((server) => ({
+      command: `bun run dev --host 127.0.0.1 --port ${server.port} --ignore-lock`,
+      cwd: "apps/web",
+      env: {
+        ASTRO_DEV_BACKGROUND: "0",
+        STATUS_SITE_CONFIG: `../../examples/${server.siteConfig}`,
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      url: `http://127.0.0.1:${server.port}`,
+    })),
+    {
+      command: `bun run dev --host 127.0.0.1 --port ${port + 2} --ignore-lock`,
+      cwd: "apps/landing",
+      env: { ASTRO_DEV_BACKGROUND: "0" },
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      url: `http://127.0.0.1:${port + 2}/uptime-status/`,
     },
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-    url: `http://127.0.0.1:${server.port}`,
-  })),
+  ],
 });

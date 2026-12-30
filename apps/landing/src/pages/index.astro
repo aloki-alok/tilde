@@ -1,0 +1,127 @@
+---
+import { LOOK_NAMES, LOOKS } from "@uptime-status/look";
+import Step from "../components/Step.astro";
+import Page from "../layouts/Page.astro";
+import { COMPARED_ON, comparison } from "../lib/comparison";
+import { DESCRIPTION, GUIDE, prompts, PUBLISHING, QUICK_START, questions, REPOSITORY, TITLE } from "../lib/copy";
+import { ninetyDays, outageMail, outageNotice, outageRows, record } from "../lib/story";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      name: "uptime-status",
+      description: DESCRIPTION,
+      url: new URL(Astro.url.pathname, Astro.site).href,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Linux, macOS",
+      license: "https://www.gnu.org/licenses/agpl-3.0.html",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      sameAs: REPOSITORY,
+    },
+  ],
+};
+---
+
+<Page title={TITLE} {structuredData}>
+  <div class="band opening" data-look="operational" data-stage>
+    <div class="hero">
+      <canvas aria-hidden="true" data-hero="operational"></canvas>
+      <header class="site-header page">
+        <a class="wordmark" href={REPOSITORY}>uptime-status</a>
+        <nav aria-label="Main"><a href={GUIDE}>Guide</a><a href={REPOSITORY}>GitHub</a></nav>
+      </header>
+    </div>
+    <div class="page pitch" id="main-content">
+      <h1>The open source status page you can read from across the room</h1>
+      <p class="lead">It checks your services every minute and draws the answer in text characters. Host it yourself, for free.</p>
+      <p class="actions"><a class="button-main" href={REPOSITORY}>Get it on GitHub</a></p>
+      <fieldset class="states" data-states hidden>
+        <legend>Try a state</legend>
+        {LOOK_NAMES.map((look) => (
+          <label>
+            <input type="radio" name="state" value={look} checked={look === "operational"} />
+            <span class={`mark-${look}`} aria-hidden="true">{LOOKS[look].mark}</span>
+            {LOOKS[look].label}
+          </label>
+        ))}
+      </fieldset>
+    </div>
+  </div>
+
+  <main>
+    <Step look="outage" time="09:19" title="Your API stops answering">
+      <p>The monitor checks once more to be sure. Then the page turns red and names the service. Nobody on your team has touched it yet.</p>
+      <div class="hero small"><canvas aria-hidden="true" data-hero="outage"></canvas></div>
+      <p class="page-headline">There is an outage on Public API</p>
+      <div data-days set:html={outageRows} />
+    </Step>
+
+    <Step look="outage" time="09:22" title="You tell people what is going on" joined>
+      <p>Answer a few short questions on the server, check the preview, and type PUBLISH. The update goes on the page, and by email if you want it to.</p>
+      <div class="pair">
+        <div>
+          <pre tabindex="0"><code set:text={PUBLISHING} /></pre>
+          <div set:html={outageNotice} />
+        </div>
+        <iframe title="The outage email that subscribers get" srcdoc={outageMail} sandbox="allow-same-origin" tabindex="-1"></iframe>
+      </div>
+    </Step>
+
+    <Step look="operational" time="10:19" title="It's fixed, and the record stays">
+      <p>Every incident keeps its whole timeline. It opens on the same page and has its own link, so support can paste it in a reply.</p>
+      <div class="record" set:html={record} />
+    </Step>
+
+    <Step look="operational" time="90 days" title="People can see how often it happens" joined>
+      <p>One character is one day. Point at a day, tap it, or use the arrow keys.</p>
+      <div data-days set:html={ninetyDays} />
+    </Step>
+
+    <Step look="maintenance" time="Next" title="Let your coding agent set it up">
+      <p>The repo comes with skills for Claude Code, Codex and other agents. The agent drafts an incident, and a person publishes it.</p>
+      <ul class="prompts">{prompts.map((prompt) => <li>{prompt}</li>)}</ul>
+      <p>Prefer to do it by hand? This starts the example page on your computer. You need <a href="https://bun.sh">Bun</a>.</p>
+      <pre tabindex="0"><code set:text={QUICK_START} /></pre>
+      <p>Your status page also answers other people's agents. Each one serves its status at <code>/current.json</code> and explains it at <code>/llms.txt</code>, with no key.</p>
+    </Step>
+
+    <section class="band questions" data-look="unknown">
+      <div class="page">
+        <h2>How it compares</h2>
+        <div class="comparison" tabindex="0" role="region" aria-label="Open source status pages compared">
+          <table>
+            <thead><tr><th scope="col">Project</th><th scope="col">The page is</th><th scope="col">Emails your visitors</th><th scope="col">License</th></tr></thead>
+            <tbody>
+              {comparison.map(({ name, source, page, email, license }) => (
+                <tr><th scope="row"><a href={source}>{name}</a></th><td>{page}</td><td>{email}</td><td>{license}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="compared-on">From each project's own docs and code on {COMPARED_ON}. If one is out of date, <a href={`${REPOSITORY}/issues`}>tell us</a>.</p>
+        <h2>Questions</h2>
+        {questions.map(({ question, answer }) => (
+          <details class="incident">
+            <summary><strong>{question}</strong></summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <footer class="band" data-look="operational">
+    <div class="page closing">
+      <p class="closing-line">Set it up before you need it.</p>
+      <p class="actions"><a class="button-main" href={REPOSITORY}>Get it on GitHub</a><a href={GUIDE}>Read the guide</a></p>
+      <div class="footer-end"><span>AGPL-3.0</span><button type="button" data-motion hidden>Pause animation</button><span>The incident on this page is an example.</span></div>
+    </div>
+  </footer>
+  <div class="tooltip" id="day-details" role="tooltip" hidden></div>
+  <script>
+    import "../scripts/landing";
+  </script>
+</Page>
