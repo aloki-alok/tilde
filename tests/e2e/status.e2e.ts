@@ -1,213 +1,225 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, type Route, test } from "@playwright/test";
+import type { StatusSnapshot } from "../../packages/status-contract/src";
 
-test.describe("status overview", () => {
-  for (const route of ["/v/1/", "/v/2/", "/v/3/"]) {
-    test(`${route} renders meaningful status and complete history`, async ({ page }) => {
-      await page.goto(route);
-
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("All systems operational");
-      await expect(page.getByRole("heading", { name: "Availability" })).toBeVisible();
-      await expect(page.locator(".uptime-day")).toHaveCount(180);
-      await expect(page.locator(".site-brand img:visible")).toHaveCount(1);
-      await expect(page.locator(".latency-card svg[role='img']")).toHaveCount(1);
-      await expect(page.getByText("Infrastructure capacity update")).toBeVisible();
-    });
-  }
-
-  test("a disabled subscription cannot invite visitors to an unavailable form", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await expect(page.getByRole("button", { name: "Subscribe to status updates" })).toHaveCount(0);
-  });
-
-  test("public header links back to the website", async ({ page }) => {
-    await page.goto("/");
-
-    await expect(page.getByRole("link", { name: "Example Service status home" })).toHaveAttribute(
-      "href",
-      "/",
-    );
-    await expect(page.locator(".site-brand img:visible")).toHaveAttribute("src", /^data:image\//);
-    expect(
-      await page
-        .locator(".site-brand img:visible")
-        .evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
-    ).toBe(true);
-    await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(2);
-    await expect(page.getByRole("link", { name: "Past incidents" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Go to platform" })).toHaveAttribute(
-      "href",
-      "https://example.com",
-    );
-    await expect(page.locator(".community-link")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Planned work" })).toHaveCount(0);
-    await expect(page.locator(".state-meta")).toHaveCount(0);
-  });
-
-  test("light is the default and the theme control remembers a dark choice", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "dark" });
-    await page.goto("/");
-    const mark = (page.viewportSize()?.width ?? 1280) <= 560 ? "brand-icon" : "brand-wordmark";
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await expect(page.locator(".theme-icon-moon")).toBeVisible();
-    await expect(page.locator(".theme-icon-sun")).toBeHidden();
-    await expect(page.locator(".theme-toggle")).toHaveText("");
-    await expect(page.locator(`.${mark}.brand-light`)).toBeVisible();
-    await page.getByRole("button", { name: "Switch to dark mode" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(page.locator(".theme-icon-sun")).toBeVisible();
-    await expect(page.locator(".theme-icon-moon")).toBeHidden();
-    await expect(page.locator(`.${mark}.brand-dark`)).toBeVisible();
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.getByRole("button", { name: "Switch to light mode" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  });
-
-  test("uptime history exposes only the three public status categories", async ({ page }) => {
-    await page.goto("/");
-
-    const legend = page.getByLabel("Uptime history legend");
-    await expect(legend.locator("span")).toHaveCount(3);
-    await expect(legend).toContainText("Operational");
-    await expect(legend).toContainText("Maintenance");
-    await expect(legend).toContainText("Outage");
-    await expect(legend).not.toContainText("Degraded");
-    await expect(legend).not.toContainText("No data");
-  });
-
-  test("status surfaces and monitor sections use the same width", async ({ page }) => {
-    await page.goto("/");
-
-    const edges = await page
-      .locator(".state-hero, .maintenance-callout, .component-groups, .latency-grid")
-      .evaluateAll((elements) =>
-        elements.map((element) => {
-          const box = element.getBoundingClientRect();
-          return [Math.round(box.left), Math.round(box.right)];
-        }),
-      );
-
-    expect(new Set(edges.map((edge) => JSON.stringify(edge))).size).toBe(1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-      await page.evaluate(() => window.innerWidth),
-    );
-  });
-
-  test("scheduled maintenance uses a quiet row instead of a side-accent card", async ({ page }) => {
-    await page.goto("/");
-
-    const maintenance = page.locator(".maintenance-callout");
-    await expect(maintenance.getByRole("link", { name: /View .* details/ })).toHaveText(
-      "View details",
-    );
-    await expect(maintenance).toHaveCSS("box-shadow", "none");
-    expect(
-      await maintenance.evaluate((element) => getComputedStyle(element).backgroundColor),
-    ).not.toBe("rgba(0, 0, 0, 0)");
-  });
-});
-
-test("maintenance and history routes expose operational detail", async ({ page }) => {
-  await page.goto("/maintenance/");
-  await expect(page.getByRole("heading", { level: 1, name: "Planned maintenance" })).toBeVisible();
-  await expect(page.getByText("UTC", { exact: true })).toBeVisible();
-
-  await page.goto("/history/");
-  await expect(page.getByRole("heading", { level: 1, name: "Past incidents" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Elevated API latency" })).toHaveAttribute(
-    "href",
-    "/incidents/?id=elevated-api-latency",
-  );
-  await page.getByRole("link", { name: "Example Service status home" }).click();
-  await expect(page).toHaveURL("/");
-});
-
-test("newly published notices appear without rebuilding the static site", async ({
-  page,
-  request,
-}) => {
-  const original = await request.get("/current.json");
-  const snapshot = await original.json();
-  const startedAt = snapshot.generatedAt;
-  const incident = {
-    slug: "new-api-incident",
-    revision: 1,
-    title: "New API incident",
-    state: "investigating",
-    impact: "degraded",
-    affectedComponents: [snapshot.components[0].slug],
-    startedAt,
-    updates: [
-      {
-        id: "new-update",
-        state: "investigating",
-        message: "We are checking slow requests.",
-        publishedAt: startedAt,
-      },
-    ],
-  };
-  snapshot.activeIncidents = [incident, ...snapshot.activeIncidents];
-  await page.route("**/current.json", (route) => route.fulfill({ json: snapshot }));
-
-  await page.goto("/history/");
-  const link = page.getByRole("link", { name: "New API incident" });
-  await expect(link).toHaveAttribute("href", "/incidents/?id=new-api-incident");
-  await link.click();
-  await expect(page.getByRole("heading", { level: 1, name: "New API incident" })).toBeVisible();
-  await expect(page.getByText("We are checking slow requests.")).toBeVisible();
-});
-
-test("history page interleaves incidents and maintenance newest first", async ({
-  page,
-  request,
-}) => {
-  const snapshot = await (await request.get("/current.json")).json();
-  const incident = snapshot.recentEvents.find((event) => event.startedAt);
-  const startsAt = new Date(Date.parse(incident.startedAt) + 86_400_000).toISOString();
-  const maintenance = {
-    slug: "newer-maintenance-2026",
-    revision: 1,
-    title: "Newer maintenance window",
-    state: "completed",
-    expectedImpact: "A planned change completed.",
-    affectedComponents: [snapshot.components[0].slug],
-    startsAt,
-    endsAt: new Date(Date.parse(startsAt) + 3_600_000).toISOString(),
-    sourceTimeZone: "UTC",
-    updates: [
-      {
-        id: "newer-maintenance-update",
-        state: "completed",
-        message: "Done.",
-        publishedAt: startsAt,
-      },
-    ],
-  };
-  snapshot.generatedAt = new Date(Date.now() + 30_000).toISOString();
+async function serve(page: Page, change: (snapshot: StatusSnapshot) => void) {
+  const snapshot: StatusSnapshot = await (await page.request.get("/current.json")).json();
+  snapshot.generatedAt = new Date().toISOString();
   snapshot.latestCheckAt = snapshot.generatedAt;
-  snapshot.sourceRevision = "history-order-test-0001";
-  snapshot.recentEvents = [incident, maintenance];
+  change(snapshot);
+  await page.route("**/current.json", (route: Route) => route.fulfill({ json: snapshot }));
+  return snapshot;
+}
 
-  await page.route("**/current.json", (route) => route.fulfill({ json: snapshot }));
-  await page.goto("/history/");
+const headline = (page: Page) => page.getByRole("heading", { level: 1 });
 
-  const records = page.locator("[data-history-list] .event-record");
-  await expect(records).toHaveCount(2);
-  await expect(records.nth(0)).toContainText("Newer maintenance window");
-  await expect(records.nth(1)).toContainText("Elevated API latency");
+const situations = [
+  ["operational", "operational", "All systems are operational"],
+  ["planned", "operational", "All systems are operational"],
+  ["maintenance", "maintenance", "Public API is under maintenance"],
+  ["degraded", "degraded", "Public API is degraded"],
+  ["outage", "outage", "There is an outage on Public API"],
+  ["delayed", "unknown", "Status data is delayed"],
+] as const;
+
+test("every situation has its own headline, look and full history", async ({ page }) => {
+  const backgrounds = new Map<string, string>();
+  for (const [situation, look, title] of situations) {
+    await page.goto(`/v/${situation}/`);
+    await expect(headline(page)).toHaveText(title);
+    await expect(page.locator("html")).toHaveAttribute("data-look", look);
+    await expect(page.locator(".days")).toHaveCount(5);
+    await expect(page.locator(".days i")).toHaveCount(450);
+    await expect(page.locator("body")).not.toContainText(/\bdown\b/i);
+    const colors = await page.request.get("/site-theme.css");
+    backgrounds.set(look, (await colors.text()).split(`"${look}"`)[1].slice(0, 40));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+      page.viewportSize()?.width,
+    );
+  }
+  expect(new Set(backgrounds.values()).size).toBe(5);
 });
 
-test("incident detail route exposes the complete response log", async ({ page }) => {
-  await page.goto("/incidents/elevated-api-latency/");
-  await expect(page.getByRole("heading", { level: 1, name: "Elevated API latency" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Incident updates" })).toBeVisible();
-  await expect(page.locator(".incident-timeline li")).toHaveCount(4);
-  await expect(page.getByText("Next update by")).toHaveCount(0);
+test("the logo leads home and a disabled sign-up is not offered", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Example Service status home" })).toHaveAttribute(
+    "href",
+    "/",
+  );
+  await expect(page.getByRole("button", { name: "Get updates" })).toHaveCount(0);
+  await expect(page.getByRole("contentinfo")).toContainText("All times in UTC");
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "Website" }),
+  ).toHaveAttribute("href", "https://example.com");
+});
 
-  const missingIncident = await page.goto("/incidents/not-a-real-incident/");
-  expect(missingIncident?.status()).toBe(404);
+test("the legend names the four public states", async ({ page }) => {
+  await page.goto("/v/operational/");
+  await expect(page.locator(".legend > span")).toHaveText([
+    /Operational/,
+    /Degraded/,
+    /Outage/,
+    /Maintenance/,
+  ]);
+});
+
+test("old addresses lead to the same record on the status page", async ({ page }) => {
+  await page.goto("/history/");
+  await expect(page).toHaveURL("/#past-incidents");
+  await page.goto("/maintenance/");
+  await expect(page).toHaveURL("/");
+  for (const address of [
+    "/incidents/elevated-api-latency/",
+    "/incidents/?id=elevated-api-latency",
+  ]) {
+    await page.goto(address);
+    await expect(page).toHaveURL("/#incident-elevated-api-latency");
+    await expect(page.locator("#incident-elevated-api-latency")).toHaveAttribute("open", "");
+  }
+});
+
+test("a past incident unfolds in place with a link that can be shared", async ({ page }) => {
+  await page.goto("/v/operational/");
+  const incident = page.locator("#incident-requests-failed-to-start");
+  const answer = incident.getByText("Requests start normally again.");
+  await expect(answer).toBeHidden();
+  await incident.locator("summary").click();
+  await expect(answer).toBeVisible();
+  await expect(incident).toContainText("lasted 47 minutes");
+  await expect(incident.locator(".timeline li strong")).toHaveText([
+    "Resolved",
+    "Identified",
+    "Investigating",
+  ]);
+  await expect(page).toHaveURL(/\/v\/operational\/#incident-requests-failed-to-start$/);
+  await incident.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(answer).toBeHidden();
+  await expect(page).toHaveURL(/\/v\/operational\/$/);
+});
+
+test("a live refresh keeps an open incident open and shows a new outage", async ({ page }) => {
+  const snapshot = await serve(page, (next) => {
+    next.sourceRevision = "before-outage-0001";
+  });
+  await page.goto("/");
+  await expect(headline(page)).toHaveText("All systems are operational");
+  const incident = page.locator("#incident-elevated-api-latency");
+  await incident.locator("summary").click();
+
+  snapshot.sourceRevision = "after-outage-0002";
+  snapshot.components[0].state = "major_outage";
+  const resolved = snapshot.recentEvents[0];
+  if (!("startedAt" in resolved)) throw new Error("Expected an incident");
+  snapshot.activeIncidents = [
+    {
+      ...resolved,
+      slug: "new-api-incident",
+      title: "<img src=x> Requests are failing",
+      state: "investigating",
+      impact: "major_outage",
+      resolvedAt: undefined,
+      updates: [resolved.updates[0]],
+    },
+  ];
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(headline(page)).toHaveText("There is an outage on Public API");
+  await expect(page.locator("html")).toHaveAttribute("data-look", "outage");
+  await expect(page.locator("#incident-new-api-incident h2")).toHaveText(
+    "<img src=x> Requests are failing",
+  );
+  await expect(incident).toHaveAttribute("open", "");
+});
+
+test("old, broken and unreachable data never reads as healthy", async ({ page }) => {
+  await serve(page, (snapshot) => {
+    snapshot.sourceRevision = "stale-data-test-0001";
+    snapshot.latestCheckAt = new Date(Date.now() - 10 * 60_000).toISOString();
+    for (const component of snapshot.components) {
+      component.latestObservedAt = snapshot.latestCheckAt;
+      component.latency = null;
+    }
+    snapshot.components[0].history[0] = {
+      ...snapshot.components[0].history[0],
+      state: "unknown",
+      uptime: null,
+      downMinutes: 0,
+    };
+  });
+  await page.goto("/");
+  await expect(headline(page)).toHaveText("Status data is delayed");
+  await expect(page.locator("[data-state]")).toHaveText(Array(5).fill("No data"));
+  await expect(page.locator("[data-checked]")).toHaveText("Last checked 10 minutes ago.");
+  await expect(page.locator(".legend")).toContainText("No data");
+  await expect(page.locator("main")).not.toContainText("null");
+
+  await page.clock.install({ time: Date.now() + 10 * 60_000 });
+  await page.unrouteAll({ behavior: "wait" });
+  await page.route("**/current.json", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator("[data-checked]")).toContainText("Last checked");
+  await page.clock.fastForward(5 * 60_000);
+  await expect(headline(page)).toHaveText("Status data is delayed");
+});
+
+test("a damaged link still loads the live status", async ({ page }) => {
+  await serve(page, () => {});
+  await page.goto("/#%");
+  await expect(headline(page)).toHaveText("All systems are operational");
+  await expect(page.locator("[data-checked]")).toContainText("Last checked");
+});
+
+test("day details work with a pointer and a keyboard", async ({ page }, testInfo) => {
+  await page.goto("/v/outage/");
+  const bar = page.locator(".days").first();
+  const tooltip = page.locator("#day-details");
+  await bar.scrollIntoViewIfNeeded();
+  const box = await bar.boundingBox();
+  if (!box) throw new Error("The history bar has no size");
+  const last = { position: { x: box.width - 1, y: 10 } };
+  if (testInfo.project.name === "mobile-chromium") await bar.tap(last);
+  else await bar.hover(last);
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText("Sep 7, 2026 (UTC)");
+  await expect(tooltip).toContainText("Outage for about 41 minutes, 97.153% uptime");
+
+  await bar.focus();
+  await page.keyboard.press("Home");
+  await expect(bar).toHaveAttribute("aria-valuenow", "1");
+  await page.keyboard.press("ArrowRight");
+  await expect(bar).toHaveAttribute("aria-valuenow", "2");
+  await expect(tooltip).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
+});
+
+test("uptime shows three decimals and never rounds up to 100%", async ({ page }) => {
+  await serve(page, (snapshot) => {
+    snapshot.sourceRevision = "uptime-label-test-0001";
+    const setUptime = (component: StatusSnapshot["components"][number], uptime: number | null) => {
+      component.history = component.history.map((day, index) => ({
+        ...day,
+        state: "operational" as const,
+        uptime: index === 0 ? uptime : 100,
+        downMinutes: 0,
+      }));
+    };
+    setUptime(snapshot.components[0], 99.55);
+    setUptime(snapshot.components[1], 99.99);
+    setUptime(snapshot.components[2], null);
+  });
+  await page.goto("/");
+  await expect(page.locator("[data-uptime]").nth(0)).toHaveText("99.995%");
+  await expect(page.locator("[data-uptime]").nth(1)).toHaveText("99.999%");
+  await expect(page.locator("[data-uptime]").nth(2)).toHaveText("100%");
+});
+
+test("core status content is present in the server response", async ({ request }) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toContain("All systems are operational");
+  expect(html).toContain("Public API");
+  expect(html).toContain("Past incidents");
+  expect(html).not.toContain("monitorRef");
+  expect(html).not.toContain("sourceId");
 });
 
 test("subscription outcome routes remain clear without client JavaScript", async ({ page }) => {
@@ -229,59 +241,6 @@ test("subscription outcome routes remain clear without client JavaScript", async
   }
 });
 
-test("stale and nullable observations never render as healthy or malformed", async ({ page }) => {
-  await page.goto("/v/stale/");
-
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Status data is delayed");
-  await expect(page.getByText("Response unavailable", { exact: true })).toBeVisible();
-  await expect(page.locator(".uptime-day.day-unknown")).toHaveCount(1);
-  await expect(page.getByText("null%", { exact: false })).toHaveCount(0);
-  await expect(page.locator("[data-component-history]")).toHaveCount(2);
-  await expect(page.locator("[data-component-history][role='group']")).toHaveCount(2);
-  await expect(page.locator("[data-component-history] .uptime-day[tabindex='0']")).toHaveCount(2);
-
-  const unknown = page.locator(".uptime-day.day-unknown");
-  await unknown.hover();
-  const tooltip = page.getByRole("tooltip");
-  await expect(tooltip).toBeVisible();
-  await expect(tooltip).toContainText("No uptime data");
-  await expect(tooltip).toContainText("Status delayed");
-  await expect(tooltip).not.toContainText("null%");
-});
-
-test("uptime history supports pointer and keyboard day details", async ({ page }) => {
-  await page.goto("/");
-
-  const history = page.locator("[data-component-history]").first();
-  const days = history.locator(".uptime-day");
-  await expect(days).toHaveCount(90);
-  await expect(history.locator(".uptime-day[tabindex='0']")).toHaveCount(1);
-
-  await history.locator(".uptime-day[tabindex='0']").focus();
-  await expect(page.getByRole("tooltip")).toBeVisible();
-  await page.keyboard.press("ArrowLeft");
-  await expect(history.locator(".uptime-day:focus")).toHaveAttribute("tabindex", "0");
-  await page.keyboard.press("Home");
-  await expect(days.first()).toBeFocused();
-  await page.keyboard.press("End");
-  await expect(days.last()).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("tooltip")).toBeHidden();
-});
-
-test("core status content is present in the server response", async ({ request }) => {
-  const response = await request.get("/");
-  const html = await response.text();
-
-  expect(response.ok()).toBe(true);
-  expect(html).toContain('rel="icon" href="data:image/');
-  expect(html).toContain("All systems operational");
-  expect(html).toContain("Availability");
-  expect(html).toContain("Public API");
-  expect(html).not.toContain("Customer surfaces");
-  expect(html).not.toContain("Core platform");
-});
-
 test("a validated live snapshot updates response values and chart points", async ({
   page,
   request,
@@ -291,7 +250,6 @@ test("a validated live snapshot updates response values and chart points", async
   snapshot.generatedAt = now;
   snapshot.latestCheckAt = now;
   snapshot.sourceRevision = "live-refresh-test-0001";
-  snapshot.components[0].responseTimeMs = 321;
   snapshot.components[0].latency.at(-1).avgMs = 333;
   snapshot.components[0].latency.at(-1).sampleCount = 4;
   const expectedChecks = snapshot.components[0].latency.reduce(
@@ -309,7 +267,6 @@ test("a validated live snapshot updates response values and chart points", async
   await page.route("**/current.json", (route) => route.fulfill({ json: snapshot }));
   await page.goto("/");
 
-  await expect(page.getByText("321 ms response", { exact: true })).toBeVisible();
   const apiLatency = page.locator('[data-latency-slug="public-api"]');
   await expect(apiLatency.locator("[data-latency-now]")).toHaveText("333 ms");
   await expect(apiLatency.locator("[data-latency-count]")).toHaveText(String(expectedChecks));
@@ -317,7 +274,6 @@ test("a validated live snapshot updates response values and chart points", async
   await apiLatency.locator("[data-latency-interaction]").focus();
   await expect(apiLatency.locator("[data-latency-tooltip]")).toBeVisible();
   await expect(apiLatency.locator("[data-latency-tooltip-value]")).toHaveText("333 ms");
-  await expect(apiLatency.getByText("Latest p95", { exact: true })).toHaveCount(0);
   await expect(page.locator("[data-status-root]")).toHaveAttribute(
     "data-source-revision",
     "live-refresh-test-0001",
@@ -389,7 +345,7 @@ test("latency charts expose exact samples to pointer and keyboard users", async 
   expect(tooltipBox.x + tooltipBox.width).toBeLessThanOrEqual(
     await page.evaluate(() => window.innerWidth),
   );
-  await page.locator("[data-state-banner]").click();
+  await headline(page).click();
   await expect(tooltip).toBeHidden();
 });
 
@@ -409,79 +365,6 @@ test("latency charts leave missing minute buckets visibly disconnected", async (
 
   const card = page.locator('[data-latency-slug="public-api"]');
   await expect(card.locator("[data-chart-segment]")).toHaveCount(2);
-});
-
-test("unmeasured operational days keep visitor copy simple", async ({ page, request }) => {
-  const snapshot = await (await request.get("/current.json")).json();
-  snapshot.generatedAt = new Date(Date.now() + 30_000).toISOString();
-  snapshot.sourceRevision = "reported-history-test-0001";
-  snapshot.components[0].history[0] = {
-    ...snapshot.components[0].history[0],
-    state: "operational",
-    severity: "none",
-    uptime: null,
-    downMinutes: 0,
-    avgMs: null,
-  };
-
-  await page.route("**/current.json", (route) => route.fulfill({ json: snapshot }));
-  await page.goto("/");
-
-  const history = page.locator('[data-component-slug="public-api"] [data-component-history]');
-  const day = history.locator(".uptime-day").first();
-  await expect(day).toHaveClass(/day-reported/);
-  await expect(day).toHaveAttribute("data-uptime-detail", /Operational/);
-  await expect(day).not.toHaveAttribute("data-uptime-detail", /reported|service owner/i);
-  await expect(history).not.toHaveAttribute("aria-label", /reported|service owner/i);
-  await expect(
-    page.locator('[data-component-slug="public-api"] [data-component-availability]'),
-  ).not.toContainText("days measured");
-  const reportedColor = await day.evaluate((element) => getComputedStyle(element).backgroundColor);
-  const measuredColor = await history
-    .locator(".day-operational:not(.day-reported)")
-    .first()
-    .evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(reportedColor).toBe(measuredColor);
-});
-
-test("90-day availability stays visible while bar details omit downtime duration", async ({
-  page,
-  request,
-}) => {
-  const snapshot = await (await request.get("/current.json")).json();
-  snapshot.generatedAt = new Date(Date.now() + 30_000).toISOString();
-  snapshot.latestCheckAt = snapshot.generatedAt;
-  snapshot.sourceRevision = "availability-summary-test-0001";
-  snapshot.components[0].history = snapshot.components[0].history.map((day, index) => ({
-    ...day,
-    uptime: index === 0 ? 99.55 : 100,
-    downMinutes: index === 0 ? 6.48 : 0,
-  }));
-
-  await page.route("**/current.json", (route) => route.fulfill({ json: snapshot }));
-  await page.goto("/");
-
-  const row = page.locator('[data-component-slug="public-api"]');
-  await expect(row.locator("[data-component-availability]")).toContainText("99.995%");
-  await expect(row.locator("[data-component-availability]")).not.toContainText("days measured");
-  const valueBox = await row.locator("[data-availability-value]").boundingBox();
-  const availabilityBox = await row.locator("[data-component-availability]").boundingBox();
-  const historyBox = await row.locator("[data-component-history]").boundingBox();
-  if (!valueBox || !availabilityBox || !historyBox)
-    throw new Error("Availability layout is missing");
-  expect(
-    Math.abs(valueBox.x + valueBox.width - (availabilityBox.x + availabilityBox.width)),
-  ).toBeLessThan(2);
-  if ((page.viewportSize()?.width ?? 0) > 560) {
-    expect(Math.abs(valueBox.x + valueBox.width - (historyBox.x + historyBox.width))).toBeLessThan(
-      2,
-    );
-  }
-  const day = row.locator(".uptime-day").first();
-  await expect(day).toHaveAttribute("data-uptime-detail", /99.55% uptime/);
-  await expect(day).not.toHaveAttribute("data-uptime-detail", /minutes? down/);
-  await day.hover();
-  await expect(page.locator("#uptime-day-tooltip")).not.toContainText(/minutes? down/);
 });
 
 test("a single latency point replaces older geometry and remains inspectable", async ({
@@ -676,32 +559,4 @@ test("live latency refresh keeps, replaces, clears, and restores graph selection
   await expect(interaction).not.toHaveAttribute("data-selected-at", /.+/);
   await interaction.focus();
   await expect(interaction).toHaveAttribute("data-selected-at", replacement.observedAt);
-});
-
-test("status border and maintenance label keep distinct semantic colors", async ({
-  page,
-  request,
-}) => {
-  const snapshot = await (await request.get("/current.json")).json();
-  const now = new Date(Date.now() + 30_000).toISOString();
-  snapshot.generatedAt = now;
-  snapshot.latestCheckAt = now;
-  snapshot.sourceRevision = "semantic-color-test-0001";
-  snapshot.components[0].state = "degraded";
-
-  await page.route("**/current.json", (route) => route.fulfill({ json: snapshot }));
-  await page.goto("/v/1/");
-
-  const colors = await page.evaluate(() => {
-    const status = document.querySelector("[data-state-banner]");
-    const maintenance = document.querySelector(".maintenance-callout");
-    if (!status || !maintenance) throw new Error("Expected semantic banners");
-    return {
-      status: getComputedStyle(status).borderTopColor,
-      maintenance: getComputedStyle(maintenance.querySelector(".eyebrow")).color,
-    };
-  });
-  expect(colors.status).not.toBe(colors.maintenance);
-  await expect(page.locator("[data-state-banner]")).toHaveClass(/state-degraded/);
-  await expect(page.locator(".status-dot")).toHaveCount(0);
 });

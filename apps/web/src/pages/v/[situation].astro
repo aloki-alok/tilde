@@ -1,0 +1,12 @@
+---
+import StatusPage from "../../components/StatusPage.astro";
+import { site } from "../../lib/build-data";
+import { previewSituations, previewStatus } from "../../lib/previews";
+
+export function getStaticPaths() {
+  return previewSituations.map((situation) => ({ params: { situation }, props: { situation } }));
+}
+const { situation } = Astro.props;
+---
+
+<StatusPage preview={previewStatus(site, situation)} />

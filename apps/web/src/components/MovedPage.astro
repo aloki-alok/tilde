@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../lib/build-data";
+
+type Props = { to: string };
+const { to } = Astro.props;
+---
+
+<BaseLayout title={`${site.displayName} status`} description="This page has moved." locale={site.locale} movedTo={to}>
+  <main class="page outcome" id="main-content">
+    <h1>This page has moved</h1>
+    <p class="lead">Everything is on one page now.</p>
+    <p><a href={to}>Go to the status page</a></p>
+  </main>
+  <slot />
+</BaseLayout>

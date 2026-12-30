@@ -19,9 +19,8 @@
     "logoAlt": "My service"
   },
   "presentation": {
-    "bannerVariant": "classic",
     "statusCopy": {
-      "operational": "All systems operational",
+      "operational": "All systems are operational",
       "degraded": "Some systems are degraded",
       "partialOutage": "Some services are unavailable",
       "majorOutage": "Major service outage",
@@ -29,9 +28,9 @@
       "unknown": "Status data is delayed"
     },
     "semanticColors": {
-      "operational": "#16805c",
+      "operational": "#007f65",
       "maintenance": "#2f6feb",
-      "degraded": "#a56712",
+      "degraded": "#986b00",
       "outage": "#b7433c",
       "unknown": "#65716e"
     }
@@ -60,7 +59,8 @@
       "group": "Services",
       "sourceId": "primary",
       "monitorRef": "CHANGE_ME",
-      "showLatency": true
+      "showLatency": true,
+      "icon": "</>"
     }
   ],
   "subscriptions": {

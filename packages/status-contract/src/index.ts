@@ -58,7 +58,6 @@ export {
 export type { SiteConfig, SiteConfigIssue } from "./site";
 export {
   SiteConfigSchema,
-  semanticForeground,
   siteConfigIssues,
   validateSiteConfig,
 } from "./site";

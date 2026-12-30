@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "1.0.0",
+  "deploymentMode": "example",
+  "siteId": "example-email-updates",
+  "displayName": "Example Service",
+  "legalName": "Example Service",
+  "locale": "en",
+  "timeZone": "UTC",
+  "domains": {
+    "primary": "status.example.com"
+  },
+  "brand": {
+    "homeUrl": "https://example.com",
+    "logoLightPath": "./assets/logo-light.svg",
+    "logoDarkPath": "./assets/logo-dark.svg",
+    "iconLightPath": "./assets/icon-light.svg",
+    "iconDarkPath": "./assets/icon-dark.svg",
+    "faviconPath": "./assets/favicon.svg",
+    "logoAlt": "Example Service"
+  },
+  "presentation": {
+    "statusCopy": {
+      "operational": "All systems are operational",
+      "degraded": "Some systems are degraded",
+      "partialOutage": "Some services are unavailable",
+      "majorOutage": "Major service outage",
+      "maintenance": "Maintenance in progress",
+      "unknown": "Status data is delayed"
+    },
+    "semanticColors": {
+      "operational": "#007f65",
+      "maintenance": "#2f6feb",
+      "degraded": "#986b00",
+      "outage": "#b7433c",
+      "unknown": "#65716e"
+    }
+  },
+  "monitoring": {
+    "pollIntervalSeconds": 60,
+    "staleAfterSeconds": 120,
+    "sources": [
+      {
+        "sourceId": "sample",
+        "adapter": "fixture",
+        "fixture": "generated"
+      }
+    ]
+  },
+  "components": [
+    {
+      "componentId": "public-api",
+      "name": "Public API",
+      "group": "Services",
+      "sourceId": "sample",
+      "monitorRef": "public-api",
+      "showLatency": true,
+      "icon": "{ }"
+    },
+    {
+      "componentId": "webhooks",
+      "name": "Webhooks",
+      "group": "Services",
+      "sourceId": "sample",
+      "monitorRef": "webhooks",
+      "showLatency": false,
+      "icon": "->"
+    },
+    {
+      "componentId": "background-jobs",
+      "name": "Background jobs",
+      "group": "Services",
+      "sourceId": "sample",
+      "monitorRef": "background-jobs",
+      "showLatency": false,
+      "icon": "[>]"
+    },
+    {
+      "componentId": "website",
+      "name": "Website",
+      "group": "Web",
+      "sourceId": "sample",
+      "monitorRef": "website",
+      "showLatency": false,
+      "icon": "</>"
+    },
+    {
+      "componentId": "documentation",
+      "name": "Documentation",
+      "group": "Web",
+      "sourceId": "sample",
+      "monitorRef": "documentation",
+      "showLatency": false,
+      "icon": "[=]"
+    }
+  ],
+  "subscriptions": {
+    "enabled": true,
+    "doubleOptIn": true,
+    "notificationFanoutEnabled": false,
+    "delivery": {
+      "provider": "smtp",
+      "connection": {
+        "provider": "environment",
+        "reference": "SMTP_URL"
+      },
+      "senderName": "Example Service status",
+      "senderEmail": "status@example.com"
+    },
+    "confirmationTtlSeconds": 3600,
+    "resendCooldownSeconds": 300
+  },
+  "footer": {
+    "sections": [
+      {
+        "heading": "Product",
+        "links": [
+          {
+            "label": "Website",
+            "url": "https://example.com"
+          },
+          {
+            "label": "Documentation",
+            "url": "https://example.com/docs"
+          }
+        ]
+      },
+      {
+        "heading": "Legal",
+        "links": [
+          {
+            "label": "Privacy policy",
+            "url": "https://example.com/privacy"
+          },
+          {
+            "label": "Terms of use",
+            "url": "https://example.com/terms"
+          }
+        ]
+      }
+    ]
+  }
+}

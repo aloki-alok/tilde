@@ -1,40 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import example from "../../../examples/status.config.json";
-import { semanticForeground, siteConfigIssues, validateSiteConfig } from "../src/site";
-
-function channel(value: number) {
-  const normalized = value / 255;
-  return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
-}
-
-function luminance(hex: string) {
-  const values = [hex.slice(1, 3), hex.slice(3, 5), hex.slice(5, 7)].map((value) =>
-    channel(Number.parseInt(value, 16)),
-  );
-  return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
-}
-
-function contrast(first: string, second: string) {
-  const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
-  return (values[0] + 0.05) / (values[1] + 0.05);
-}
+import { siteConfigIssues, validateSiteConfig } from "../src/site";
 
 describe("site configuration", () => {
   test("accepts the generic example deployment", () => {
     expect(validateSiteConfig(example)).toBe(true);
   });
 
-  test("allows deployment-owned footer links and section icons without unsafe destinations", () => {
+  test("allows deployment-owned footer links without unsafe destinations", () => {
     const configured = {
       ...example,
       footer: {
         sections: [
           { heading: "Resources", links: [{ label: "Docs", url: "https://example.com/docs" }] },
         ],
-      },
-      presentation: {
-        ...example.presentation,
-        groupIcons: [{ group: example.components[0].group, icon: "grid" }],
       },
     };
     expect(validateSiteConfig(configured)).toBe(true);
@@ -48,15 +27,17 @@ describe("site configuration", () => {
         },
       }),
     ).toContainEqual(expect.objectContaining({ path: "/footer/sections/0/links/0/url" }));
-    expect(
-      siteConfigIssues({
-        ...configured,
-        presentation: {
-          ...configured.presentation,
-          groupIcons: [{ group: "Missing", icon: "grid" }],
-        },
-      }),
-    ).toContainEqual(expect.objectContaining({ path: "/presentation/groupIcons/0/group" }));
+  });
+
+  test("accepts text icons and rejects anything wider or non-ASCII", () => {
+    const withIcon = (icon: string) => ({
+      ...example,
+      components: [{ ...example.components[0], icon }, ...example.components.slice(1)],
+    });
+    for (const icon of ["{ }", ">_", "#"]) expect(validateSiteConfig(withIcon(icon))).toBe(true);
+    for (const icon of ["", " ", "{  }", "wide", "\u{1f600}"]) {
+      expect(validateSiteConfig(withIcon(icon))).toBe(false);
+    }
   });
 
   test("rejects unknown keys, duplicate bindings, and unsafe stale policy", () => {
@@ -123,10 +104,6 @@ describe("site configuration", () => {
         },
       }),
     ).toBe(false);
-
-    for (const color of Object.values(example.presentation.semanticColors)) {
-      expect(contrast(color, semanticForeground(color))).toBeGreaterThanOrEqual(4.5);
-    }
   });
 
   test("rejects malformed destinations and paths that escape the deployment", () => {
