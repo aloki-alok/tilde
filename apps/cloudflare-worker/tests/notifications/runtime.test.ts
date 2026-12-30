@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createNotificationEvent } from "@uptime-status/domain/notification-authoring";
+import { pagePalette } from "@uptime-status/look";
 import type { NotificationQueueMessage } from "../../src/notifications/d1-repository";
 import {
   type NotificationRuntimeEnv,
@@ -70,6 +71,7 @@ const event = createNotificationEvent({
   siteId: "site-a",
   source: { kind: "incident", slug: "api-outage", revision: 1, updateId: "update-1" },
   type: "incident_published",
+  impact: "major_outage",
   contentRevision: "a".repeat(64),
   templateRevision: "1",
   title: "API outage",
@@ -77,18 +79,21 @@ const event = createNotificationEvent({
   publishedAt: "2026-09-10T10:00:00.000Z",
 });
 
+const template = JSON.parse(
+  readFileSync(
+    resolve(import.meta.dir, "../../../../packages/cli/templates/status.config.json"),
+    "utf8",
+  ),
+);
+const outageBackground = pagePalette(template.presentation.semanticColors, "outage").background;
+
 async function fixture(fanoutEnabled = true, environmentEnabled = "true") {
   const database = new Database(":memory:");
   database.exec("PRAGMA foreign_keys = ON");
   for (const migration of ["0001_subscription_storage.sql", "0002_notification_fanout.sql"]) {
     database.exec(readFileSync(resolve(import.meta.dir, `../../migrations/${migration}`), "utf8"));
   }
-  const site = JSON.parse(
-    readFileSync(
-      resolve(import.meta.dir, "../../../../packages/cli/templates/status.config.json"),
-      "utf8",
-    ),
-  );
+  const site = structuredClone(template);
   site.siteId = "site-a";
   site.domains.primary = "status.example.com";
   site.subscriptions = {
@@ -225,6 +230,7 @@ describe("Cloudflare notification fanout runtime", () => {
         "X-Status-Event": event.eventId,
       });
       expect(String(delivery.body.html)).toContain("/api/v1/subscriptions/unsubscribe?token=");
+      expect(String(delivery.body.html)).toContain(outageBackground);
     }
     expect(
       database

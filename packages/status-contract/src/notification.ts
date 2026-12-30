@@ -58,6 +58,13 @@ const IncidentNotificationEventSchema = Type.Object(
       { additionalProperties: false },
     ),
     type: IncidentEventTypeSchema,
+    impact: Type.Optional(
+      Type.Union([
+        Type.Literal("degraded"),
+        Type.Literal("partial_outage"),
+        Type.Literal("major_outage"),
+      ]),
+    ),
   },
   { additionalProperties: false },
 );

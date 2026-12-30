@@ -147,6 +147,7 @@ function mailEvent(event: NotificationEvent) {
     kind: event.type === "incident_resolved" ? ("resolved" as const) : ("incident" as const),
     eventId: event.eventId,
     slug: event.source.slug,
+    impact: "impact" in event ? event.impact : undefined,
     title: event.title,
     message: event.message,
     publishedAt: event.publishedAt,
