@@ -32,11 +32,21 @@ function refreshDue(snapshot: { latestCheckAt: string }, pollIntervalSeconds: st
   return Date.now() - Date.parse(snapshot.latestCheckAt) >= intervalMs;
 }
 
+function mayReachPrivateFiles(url: URL) {
+  try {
+    const decoded = decodeURIComponent(url.pathname).replace(/[\\/]+/g, "/");
+    return new URL(decoded, url.origin).pathname.toLowerCase().startsWith("/runtime/");
+  } catch (error) {
+    if (error instanceof URIError) return true;
+    throw error;
+  }
+}
+
 export function createWorker(fetcher: typeof globalThis.fetch = globalThis.fetch) {
   return {
     async fetch(request, env, context): Promise<Response> {
       const url = new URL(request.url);
-      if (url.pathname === "/runtime/site-config.json") {
+      if (mayReachPrivateFiles(url)) {
         return secured(new Response("Not found", { status: 404 }));
       }
       if (url.pathname === "/current.json") {
