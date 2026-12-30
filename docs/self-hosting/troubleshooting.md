@@ -1,113 +1,57 @@
 # Troubleshooting
 
-Start with the current capability boundary: site initialization, field-level validation, local preview, static builds, direct HTTPS and private Kuma publication, a delivery-disabled AWS preview read path, Cloudflare subscription storage, queued Resend confirmation, signed feedback suppression, provider-neutral mail rendering, and offline import of Uptime Kuma 2.2.0 SQLite history are available. Additional mail transports are planned.
-
-## Install or command failures
-
-Confirm the Bun version:
+Start with the log. It names what is wrong in most cases.
 
 ```sh
-bun --version
+docker logs --tail 50 status
 ```
 
-The repository currently pins Bun 1.3.14. Install dependencies without changing the lock file:
+## The container keeps restarting
 
-```sh
-bun install --frozen-lockfile
-```
+The log says "Fix status.config.json" and lists each field. The usual causes:
 
-Show the available operator commands:
-
-```sh
-bun run status help
-```
-
-Deploy, import, and administrative commands remain unavailable until their durable backends exist.
-
-## Site configuration fails to load
-
-Run a build with an explicit site path:
-
-```sh
-STATUS_SITE_CONFIG=/absolute/path/status.config.json bun run build
-```
-
-Check these common causes:
-
-- The path is resolved from `apps/web` when relative. Use an absolute path to remove ambiguity.
-- JSON has an unknown field. The schema rejects additional properties.
 - A hostname includes `https://`, a path, or a trailing dot.
-- An asset path is not relative, contains `..`, or points outside the site directory.
-- Locale or timezone is not accepted by the JavaScript `Intl` APIs.
-- Semantic colors are duplicated or do not support readable foreground text.
+- A field name has a typo. Unknown fields are refused.
+- An asset path does not start with `./`, or the file is missing.
+- Two of the five colors are the same, or text on one of them is hard to read.
 - `staleAfterSeconds` is less than twice `pollIntervalSeconds`.
-- Component IDs, source IDs, or source and monitor bindings are duplicated.
-- A component refers to a missing source.
-- Production mode contains a fixture source.
-- A subscription cooldown is greater than or equal to its confirmation lifetime.
-
-Get field-level diagnostics before running a build:
-
-```sh
-bun run status validate /absolute/path/status.config.json
-```
-
-## Production build requests a snapshot
-
-`deploymentMode: "production"` requires `STATUS_SNAPSHOT_PATH`:
-
-```sh
-STATUS_SITE_CONFIG=/absolute/path/status.config.json STATUS_SNAPSHOT_PATH=/absolute/path/current.json bun run build
-```
-
-The snapshot must validate and contain exactly the site's configured component IDs. The AWS publisher can create and refresh it from a compatible private Kuma export. A local static build still requires an existing snapshot file.
-
-## Assets fail during build
-
-Asset paths are resolved relative to the site JSON file. Confirm the exact filename and case, and keep the file inside the site directory. Do not replace a missing asset with an external URL.
+- A component points at a `sourceId` that does not exist.
 
 ## The page says status data is delayed
 
-This is a safety state. The latest observation is older than `staleAfterSeconds`, has invalid time ordering, or cannot be refreshed. Do not increase the threshold only to make the page appear healthy.
+The last check is older than `staleAfterSeconds`. The container stopped, or the server's clock is wrong. Do not raise the limit to make the page look healthy.
 
-For a local production snapshot, inspect `generatedAt`, `latestCheckAt`, component timestamps, source revision, and the machine clock. The public page must remain independent of Kuma and retain the last valid snapshot during a source outage.
+If you just added or removed a service, reload the page. A browser tab from before the change refuses the new data.
 
-## Latency is absent
+## The page shows an outage, but the service works
 
-The response-time section appears only for components with latency data. `showLatency: true` declares presentation intent, but the normalized snapshot must also contain valid latency points for that component.
-
-## Subscription controls say unavailable
-
-This is expected for delivery-disabled sites. Do not enable the form until D1, Queues, Resend secrets, the signed webhook, and a full confirmation canary pass. Follow [Cloudflare and Resend](cloudflare-resend.md).
-
-## SES or SMTP mail does not send
-
-SMTP has no sender yet: see [SMTP limitations](smtp.md). For Amazon SES, read the log of `status-api`. `mail.worker_failed` means a send failed, so check the sender, the region, and whether the account is still in the SES sandbox. `mail.feedback_failed` means the feedback queue cannot be read. The checks are in [Amazon SES](ses.md). Never test by placing credentials in site JSON or shell history.
-
-## History import is refused
-
-The import reads a backup of an Uptime Kuma 2.2.0 SQLite database, never a live one. It refuses a day that the monitor database already has, so import before you first start the monitor. Every step, with its rollback, is in [Move your Uptime Kuma history](kuma-history-migration.md).
-
-## API probe checks
-
-Start the probe service:
+The check runs from your status server, not from your laptop. Run it from there:
 
 ```sh
-bun run dev:api
+docker exec status wget -S -O /dev/null https://api.example.com/health
 ```
 
-Check liveness and readiness:
+The check needs an answer from 200 to 299 within 10 seconds, without a login. Change `acceptedStatus` or `timeoutMs` if your service answers differently.
 
-```sh
-curl -fsS http://localhost:3000/healthz
-```
+## Response times are missing
 
-```sh
-curl -fsS http://localhost:3000/readyz
-```
+Set `showLatency` to `true` on the component. The chart appears after the first checks.
 
-Both endpoints currently report process readiness only. They do not verify a database, queue, Kuma, SES, SMTP, or public snapshot.
+## An incident does not show
 
-## Escalation evidence
+It takes up to a minute. If it takes longer, look for `page.build_failed` or `publish.build_failed` in the log.
 
-Capture the exact command, exit code, Bun version, site path, deployment mode, and redacted error. Never attach site secrets, monitor credentials, subscriber data, token-bearing URLs, or full environment dumps.
+## Emails do not arrive
+
+- `mail.worker_failed`: a send failed. Check the sender, the region, and whether the account is still in the SES sandbox.
+- `mail.feedback_failed`: the feedback queue cannot be read.
+
+The full checklist is in [Amazon SES](ses.md).
+
+## The history import is refused
+
+The import reads a backup of an Uptime Kuma 2.2.0 SQLite database, never a live one. It refuses a day that the database already has, so import before the first start. Every step is in [Bring your history from Uptime Kuma](kuma-history-migration.md).
+
+## Report a problem
+
+Include the log, the version of the image, and your config without private addresses. Never include AWS keys, `mail.env`, or subscriber data.

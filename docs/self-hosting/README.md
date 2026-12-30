@@ -1,89 +1,68 @@
-# Self-hosting
+# Run your status page
 
-The repository provides a validated site contract, a static Astro status site, direct HTTPS monitoring, a private Uptime Kuma export consumer, one-minute snapshot publishers, a site setup CLI, a delivery-disabled AWS CloudFront preview, encrypted subscriber storage for Cloudflare D1, queued Resend confirmation delivery, scanner-safe double opt-in, bounce and complaint suppression, provider-neutral mail rendering, and offline import of Uptime Kuma 2.2.0 SQLite history. An operator starts every import and every production activation by hand.
+One container checks your services, keeps their history and serves the page. Everything it needs is in one folder that you own.
 
-## Quick start
+Run it on a different server from your product, so the page still answers during an outage. Any small Linux server with Docker works, Intel or ARM.
 
-You need Bun 1.3.14, or the version declared in the root `package.json`.
+## Start it
 
-```sh
-bun install --frozen-lockfile
-bun run dev
-```
+1. Start the container.
 
-Open `http://localhost:4321`. The default preview uses `examples/status.config.json` and generated status data.
+   ```sh
+   docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/uptime-status
+   ```
 
-Create and validate a neutral production site:
+2. Open `http://localhost:8080`. The starter page checks `https://example.com`.
+3. Edit `my-status/status.config.json`: your name, your services and your links. Put your logo files in `my-status/assets/`. The [configuration guide](configuration.md) explains each field.
+4. Restart, and the page shows your services.
 
-```sh
-bun run status init ./my-status
-bun run status validate ./my-status/status.config.json
-```
+   ```sh
+   docker restart status
+   ```
 
-Then check the files it points at:
+If the page does not come back, run `docker logs status`. It names the field to fix.
 
-```sh
-bun run status doctor ./my-status/status.config.json
-```
+## Put it on your own address
 
-Run the available checks before sharing a build:
+Point a DNS record at the server, then put any HTTPS proxy in front of port 8080. With [Caddy](https://caddyserver.com), this one command gets the certificate too:
 
 ```sh
-bun run check
-bun run check:all
+caddy reverse-proxy --from status.example.com --to localhost:8080
 ```
 
-To preview another example-mode site, set `STATUS_SITE_CONFIG` to its JSON file:
+## Post an incident
 
 ```sh
-STATUS_SITE_CONFIG=../../examples/second-site.config.json bun run dev
+docker exec -it status status incident open
 ```
 
-A production-mode build also requires a validated normalized snapshot:
+It asks short questions, shows a preview, and publishes after you type `PUBLISH`. The page shows it within a minute. Run `docker exec -it status status --help` for updates, fixes and planned maintenance.
+
+## Update it
 
 ```sh
-STATUS_SITE_CONFIG=/absolute/path/status.config.json STATUS_SNAPSHOT_PATH=/absolute/path/current.json bun run build
+docker pull ghcr.io/aloki-alok/uptime-status
+docker rm -f status
 ```
 
-This command builds static output only. It does not provision infrastructure, publish a snapshot, configure DNS, or deploy the site.
+Then run the start command again. Your folder keeps the config and the history.
 
-## What is available
+## Back it up
 
-| Capability                                                              | State                                                |
-| ----------------------------------------------------------------------- | ---------------------------------------------------- |
-| Site and snapshot validation during build                               | Available                                            |
-| Local example preview                                                   | Available                                            |
-| Static site build                                                       | Available                                            |
-| API `/healthz` and `/readyz` probes                                     | Available                                            |
-| Site `init`, `validate`, `build`, and `doctor` CLI commands             | Available                                            |
-| Deploy and admin CLI commands                                           | Planned                                              |
-| Uptime Kuma HTTPS adapter and snapshot publisher                        | Available                                            |
-| Uptime Kuma 2.2.0 SQLite history: inspect, apply, verify and roll back   | Available; other sources and a preview are planned                       |
-| AWS deployment input, naming, role-boundary, and release-gate contracts | Available                                            |
-| Delivery-disabled AWS preview read path                                 | Available                                            |
-| Cloudflare Worker deployment                                            | Available; resource creation remains operator-controlled |
-| Direct HTTPS snapshot publisher                                         | Available                                            |
-| AWS resource provisioning                                               | Planned                                              |
-| Cloudflare subscription state and public routes                         | Available with D1 and Queues                         |
-| Provider-neutral mail rendering and Resend transport                    | Available                                            |
-| Signed Resend bounce and complaint processing                           | Available                                            |
-| Email updates through Amazon SES, with bounce and complaint handling     | Available; the operator creates the AWS resources     |
-| SMTP transport                                                          | Planned                                              |
-| Backup and restore automation                                           | Planned                                              |
+`my-status` holds everything: the config, the logos, and the history in `data/`. Stop the container before you copy the folder, because a copy of a database in use can be incomplete.
 
-Do not expose the current example build as a production status service. Its status and history are synthetic.
+```sh
+docker stop status
+cp -a my-status my-status-backup
+docker start status
+```
 
-## Operator guides
+To restore, stop the container, put the copy back in place of `my-status`, and start it. If you turned on email, the copy also holds subscriber addresses, so keep it private.
+
+## More guides
 
 - [Configuration](configuration.md)
-- [Run the monitor and publish the page](run-the-monitor.md)
-- [Upgrade a site to the text look](upgrading.md)
-- [AWS preview](aws-preview.md)
-- [Kuma history migration](kuma-history-migration.md)
-- [Amazon SES](ses.md)
-- [SMTP limitations](smtp.md)
-- [Cloudflare and Resend](cloudflare-resend.md)
-- [Backup and restore](backup-restore.md)
+- [Email updates with Amazon SES](ses.md)
+- [Bring your history from Uptime Kuma](kuma-history-migration.md)
+- [Upgrade from an older version](upgrading.md)
 - [Troubleshooting](troubleshooting.md)
-
-The detailed proposed architecture remains in [`../self-hosting-architecture.html`](../self-hosting-architecture.html). It is a design document, not a deployment manual.

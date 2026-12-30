@@ -1,4 +1,18 @@
-# Upgrade a site to the text look
+# Upgrade from an older version
+
+## Move to the one-container start
+
+The container now serves the page too. The separate build and the copy of `current.json` every minute are no longer needed.
+
+1. Stop the old monitor.
+2. Copy its `monitor.db`, `monitor.db-wal` and `monitor.db-shm` files into `my-status/data/`, in the folder that holds your `status.config.json`.
+3. Start the container as in [Run your status page](README.md).
+
+To keep the page on a static host, build the image with `docker build --target monitor .`. It works as the old image did.
+
+These parts are gone, because nothing finished used them: the AWS preview, the Cloudflare email Worker, and the `smtp` and `resend` email settings. Amazon SES is the one way to send email.
+
+## Move to the text look
 
 The page and the emails have one new look. Two settings are gone, so an old `status.config.json` fails validation until you remove them.
 
@@ -8,7 +22,7 @@ The page and the emails have one new look. Two settings are gone, so an old `sta
 4. If you set `subscriptions.templates.logoPath`, point it at a light-colored PNG. Email backgrounds are dark too.
 5. Run `bun run status validate /absolute/path/status.config.json`.
 
-## What moved
+### What moved
 
 | Old address | Now |
 | --- | --- |
@@ -19,7 +33,7 @@ The page and the emails have one new look. Two settings are gone, so an old `sta
 
 The first three redirect, so old links in emails and chats still work.
 
-## What changed for visitors
+### What changed for visitors
 
 - "Degraded" is a public state with its own color. It used to show as an outage.
 - The light theme and its switch are gone.

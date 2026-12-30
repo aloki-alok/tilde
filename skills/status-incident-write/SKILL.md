@@ -25,7 +25,7 @@ You draft, and a person publishes. The text goes to every customer, and an email
 5. **Give the person the command to run on the monitor's server.** It asks short questions, shows a preview, and publishes only after they type `PUBLISH`.
 
    ```sh
-   docker exec -it <monitor container> status incident open
+   docker exec -it status status incident open
    ```
 
    The command sets the start time to the moment it runs. If the problem began earlier, say so in the message, as in "Since 09:19 UTC".

@@ -4,9 +4,9 @@ This guide copies daily history from Uptime Kuma into the monitor database. Your
 
 It works with Uptime Kuma **2.2.0** on **SQLite**. MariaDB and other versions are not supported. The command cannot read the version from the file, so check it in Kuma first.
 
-You need a checkout of this repository, `sqlite3`, and a site config with one `https` source for each service (see [Run the monitor](run-the-monitor.md)).
+You need a checkout of this repository, `sqlite3`, and a `my-status/status.config.json` with one `https` source for each service (see [Run your status page](README.md)).
 
-Do all steps on one UTC day, before you first start the new monitor. Today is not imported, so a later start leaves empty days.
+Do all steps on one UTC day, before you first start the container with your own services. Today is not imported, so a later start leaves empty days.
 
 ## Back up Kuma
 
@@ -56,57 +56,39 @@ Run these commands from the repository.
    ```
 
 2. Read the `Components` and `Daily rows` counts. Open the file and check a day with a known outage. There is no preview command.
-3. Apply it to a new monitor database, with your `https` config.
+3. Create the data folder, then apply the history to a new database, with your `https` config.
 
    ```sh
-   bun run status history apply --site /absolute/path/status.config.json --bundle /absolute/path/history.bundle.json --database /absolute/path/monitor.db
+   mkdir -p /absolute/path/my-status/data
+   ```
+
+   ```sh
+   bun run status history apply --site /absolute/path/my-status/status.config.json --bundle /absolute/path/history.bundle.json --database /absolute/path/my-status/data/monitor.db
    ```
 
 4. Verify it. Use the same `--database` path as in step 3, or verify fails.
 
    ```sh
-   bun run status history verify --site /absolute/path/status.config.json --bundle /absolute/path/history.bundle.json --database /absolute/path/monitor.db
+   bun run status history verify --site /absolute/path/my-status/status.config.json --bundle /absolute/path/history.bundle.json --database /absolute/path/my-status/data/monitor.db
    ```
 
 Apply refuses to overwrite a day that the database already has. Running it again changes nothing.
 
-## Start the monitor
+## Start the page
 
-To run from the repository, start it with the same database. It writes `current.json` after one minute.
+Start the container as in [Run your status page](README.md), with this `my-status` folder. The old days are on the page from the first start.
 
-```sh
-STATUS_SITE_CONFIG=/absolute/path/status.config.json STATUS_DATABASE=/absolute/path/monitor.db STATUS_OUTPUT_DIR=/absolute/path/public bun apps/monitor/src/index.ts
-```
-
-To run in Docker on an x86-64 server, move the database into a new, empty volume. An ARM build of the image does not start.
-
-1. Make one complete file. `monitor.db` alone can be empty, because new data sits in `monitor.db-wal`.
-
-   ```sh
-   sqlite3 /absolute/path/monitor.db ".backup '/absolute/path/monitor-move.db'"
-   ```
-
-2. Copy `monitor-move.db` to the server. Build the image there as in [Run the monitor](run-the-monitor.md).
-3. Create the container, copy the database in, give it to the monitor user and start. Without the third command the monitor stops with `readonly database`.
-
-   ```sh
-   docker create --name status-monitor --restart unless-stopped -v status-data:/data -v /absolute/path/my-status:/site:ro -e STATUS_SITE_CONFIG=/site/status.config.json -e STATUS_DATABASE=/data/monitor.db -e STATUS_OUTPUT_DIR=/data/public uptime-status
-   docker cp /absolute/path/monitor-move.db status-monitor:/data/monitor.db
-   docker run --rm --user root --entrypoint chown -v status-data:/data uptime-status monitor:monitor /data/monitor.db
-   docker start status-monitor
-   ```
-
-4. Continue with step 3 of [Run the monitor](run-the-monitor.md).
+To move to another server first, copy the whole `my-status` folder. `monitor.db` alone can be empty, because new data sits in `monitor.db-wal` beside it.
 
 ## Roll back
 
 Rollback deletes only the imported days. Days that the monitor recorded stay.
 
-1. Back up the monitor database with `sqlite3`, as above.
+1. Stop the container with `docker stop status`, and copy the `my-status` folder.
 2. See how many days will go.
 
    ```sh
-   bun run status history rollback --site /absolute/path/status.config.json --bundle /absolute/path/history.bundle.json --database /absolute/path/monitor.db
+   bun run status history rollback --site /absolute/path/my-status/status.config.json --bundle /absolute/path/history.bundle.json --database /absolute/path/my-status/data/monitor.db
    ```
 
-3. Run the same command with `--yes` to delete them.
+3. Run the same command with `--yes` to delete them, then run `docker start status`.
