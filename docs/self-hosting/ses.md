@@ -43,7 +43,7 @@ When `subscriptions.enabled` is `true`, the container also starts the mail servi
 | `STATUS_SUBSCRIPTION_ACCEPTANCE_ENABLED` | `true` to accept sign-ups |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Only when the server has no AWS role of its own |
 
-Links in the emails use `https://` and `domains.primary`. The page must be behind an HTTPS proxy that sets `X-Forwarded-For`, because the sign-up limit counts requests per address.
+Links in the emails use `https://` and `domains.primary`. The page must be behind an HTTPS proxy that sets `X-Forwarded-For`, because the sign-up limit counts requests per address. Start the container with `-p 127.0.0.1:8080:8080`. With a plain `-p 8080:8080`, a visitor can go around the proxy and the limit.
 
 ## Gate 1: sender readiness
 

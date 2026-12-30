@@ -7,6 +7,7 @@ import { createMonitorApp } from "@uptime-status/monitor-app/app";
 import { createFilesystemSink } from "@uptime-status/monitor-app/sink";
 import { createMailService, startMailProcess } from "./mail-service";
 import { createPageBuilds } from "./page-builds";
+import { runWithLimit } from "./run-with-limit";
 import { openSiteFolder } from "./site-folder";
 import { createSiteHandler } from "./site-handler";
 import { visitorAddress } from "./visitor-address";
@@ -33,22 +34,8 @@ function log(line: Record<string, unknown>) {
   console.log(JSON.stringify(line));
 }
 
-const quietBuild: BuildRunner = async ({ command, cwd, environment }) => {
-  const child = Bun.spawn(command, {
-    cwd,
-    env: environment,
-    stdout: "pipe",
-    stderr: "pipe",
-    timeout: BUILD_LIMIT_MS,
-  });
-  const [output, errors, exitCode] = await Promise.all([
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-    child.exited,
-  ]);
-  if (exitCode !== 0) console.error(`${output}\n${errors}`);
-  return exitCode;
-};
+const quietBuild: BuildRunner = ({ command, cwd, environment }) =>
+  runWithLimit(command, { cwd, environment, limitMs: BUILD_LIMIT_MS });
 
 function pageBuilder(paths: Paths) {
   let count = 0;

@@ -138,7 +138,9 @@ function preview(
   console.log("\nPUBLIC NOTICE PREVIEW");
   console.log("=".repeat(48));
   console.log(event.title);
-  console.log(`Services: ${event.affectedComponents.map((slug) => names.get(slug)).join(", ")}`);
+  console.log(
+    `Services: ${event.affectedComponents.map((slug) => names.get(slug) ?? slug).join(", ")}`,
+  );
   if (kind === "incident") {
     const incident = event as Incident;
     console.log(`Status: ${incident.state.replaceAll("_", " ")}`);

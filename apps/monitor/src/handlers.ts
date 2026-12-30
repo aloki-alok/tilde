@@ -73,7 +73,7 @@ export function createPublisher(deps: PublisherDeps) {
   return async function publish() {
     let body: string;
     try {
-      const curated = new CuratedStore(deps.store.db, deps.site).all();
+      const curated = new CuratedStore(deps.store.db, deps.site).published();
       const snapshot = buildSnapshot({
         store: deps.store,
         site: deps.site,

@@ -218,9 +218,29 @@ describe("curated notices", () => {
       "open",
     );
 
-    const now = new CuratedStore(database, site).all().incidents;
+    const store = new CuratedStore(database, site);
+    const now = store.published().incidents;
     expect(now.map((event) => [event.slug, event.affectedComponents])).toEqual([
       ["both", [component]],
     ]);
+
+    const hidden = store.get("incident", "only-old") as Incident;
+    expect(store.all().incidents).toHaveLength(2);
+    const resolvedAt = "2026-09-12T10:00:00.000Z";
+    const update = {
+      id: "fixed",
+      state: "resolved" as const,
+      message: "Fixed.",
+      publishedAt: resolvedAt,
+    };
+    const resolved: Incident = {
+      ...hidden,
+      revision: 2,
+      state: "resolved",
+      resolvedAt,
+      updates: [...hidden.updates, update],
+    };
+    store.save("incident", resolved, 1, "a", "resolve");
+    expect(store.get("incident", "only-old")?.affectedComponents).toEqual(["old-search"]);
   });
 });

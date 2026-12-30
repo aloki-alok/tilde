@@ -48,7 +48,7 @@ bun run status validate /absolute/path/status.config.json
 - `icon` is optional: one to three ASCII characters beside the name, such as `{ }`, `>_` or `</>`.
 - `monitorRef` names the monitor inside the source: the monitor ID for Uptime Kuma, or the `componentId` for `https`.
 - `retention.dailyDays` is optional: how many days of history the monitor keeps. The default is 360, and the lowest value is 90.
-- When you remove a component, past incidents that touched only that service leave the page too.
+- When you remove a component, incidents and maintenance that touched only that service leave the page too, open ones included. They stay in `status incident list`.
 - A source and monitor reference pair may map to only one public component.
 
 Keep secrets out of this file: no address with a key in it, API token, AWS key or subscriber address.
