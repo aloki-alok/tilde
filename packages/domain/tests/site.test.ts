@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import emailExample from "../../../examples/email-updates.config.json";
 import example from "../../../examples/status.config.json";
 import { siteConfigIssues, validateSiteConfig } from "../src/site";
 
@@ -273,7 +274,7 @@ describe("site configuration", () => {
             replyToEmail: "support@example.com",
           },
           templates: {
-            logoPath: "./assets/logo-light.svg",
+            logoPath: "./assets/logo-light.png",
             headerMedia: {
               path: "./assets/status-wave.gif",
               alt: "A calm status indicator",
@@ -446,5 +447,20 @@ describe("site configuration", () => {
         })),
       }),
     ).toBe(true);
+  });
+
+  test("names an image that the page or an email cannot show", () => {
+    const issues = siteConfigIssues({
+      ...example,
+      brand: { ...example.brand, faviconPath: "./assets/favicon.tiff" },
+      subscriptions: {
+        ...emailExample.subscriptions,
+        templates: { logoPath: "./assets/logo.svg" },
+      },
+    });
+    expect(issues.map((issue) => issue.path)).toEqual([
+      "/brand/faviconPath",
+      "/subscriptions/templates/logoPath",
+    ]);
   });
 });
