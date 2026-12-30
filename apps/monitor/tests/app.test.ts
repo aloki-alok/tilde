@@ -86,7 +86,7 @@ describe("publishSeconds", () => {
   });
 
   test("refuses a value that would publish without a pause", () => {
-    for (const value of ["60s", "0", "-5", "", "Infinity"])
+    for (const value of ["60s", "0", "-5", "", "Infinity", "3000000"])
       expect(() => publishSeconds(value)).toThrow("STATUS_PUBLISH_INTERVAL_SECONDS");
   });
 });

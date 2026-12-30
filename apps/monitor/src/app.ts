@@ -28,8 +28,8 @@ export type MonitorAppOptions = {
 
 export function publishSeconds(value: string | undefined) {
   const seconds = value === undefined ? 60 : Number(value);
-  if (!(seconds > 0 && Number.isFinite(seconds)))
-    throw new Error("STATUS_PUBLISH_INTERVAL_SECONDS must be a number of seconds above 0");
+  if (!(seconds > 0 && seconds <= DAY_SECONDS))
+    throw new Error("STATUS_PUBLISH_INTERVAL_SECONDS must be a number of seconds, at most one day");
   return seconds;
 }
 

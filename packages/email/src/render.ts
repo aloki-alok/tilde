@@ -117,9 +117,8 @@ function normalizedAddress(value: string, name: string) {
 }
 
 function siteAddress(value: string, name: string) {
-  const normalized = normalizeEmail(value);
-  if (!normalized) throw new Error(`${name} must be an email address`);
-  return normalized;
+  if (!normalizeEmail(value)) throw new Error(`${name} must be an email address`);
+  return value;
 }
 
 function isoTimestamp(value: string, name: string) {

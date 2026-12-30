@@ -101,8 +101,8 @@ describe("status mail renderer", () => {
         expiresAt: "2026-09-08T11:00:00Z",
       },
     });
-    expect(mail.from.email).toBe("status@example.com");
-    expect(mail.replyTo).toBe("help@example.com");
+    expect(mail.from.email).toBe("Status@Example.com");
+    expect(mail.replyTo).toBe("Help@Example.com");
   });
 
   test("names every service when an outage touches all of them", () => {

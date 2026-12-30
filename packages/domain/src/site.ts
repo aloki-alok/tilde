@@ -57,7 +57,10 @@ const FooterSchema = Type.Object(
   { additionalProperties: false },
 );
 
-const PAGE_IMAGE = { ending: /\.(ico|png|svg|webp)$/i, names: "an ICO, PNG, SVG or WebP" };
+const PAGE_IMAGE = {
+  ending: /\.(ico|png|svg|webp|jpe?g|gif)$/i,
+  names: "an ICO, PNG, SVG, WebP, JPEG or GIF",
+};
 const MAIL_IMAGE = { ending: /\.(png|jpe?g|gif)$/i, names: "a PNG, JPEG or GIF" };
 
 const AssetPathSchema = Type.String({ minLength: 3, maxLength: 300, pattern: "^\\./" });

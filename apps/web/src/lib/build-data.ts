@@ -57,7 +57,7 @@ function loadSnapshot(): StatusSnapshot {
 
 export const snapshot = loadSnapshot();
 
-export function siteAssetPath(relativePath: string) {
+function siteAssetPath(relativePath: string) {
   const root = dirname(sitePath);
   const absolute = resolve(root, relativePath);
   if (absolute === root || !absolute.startsWith(`${root}/`)) {
@@ -66,13 +66,23 @@ export function siteAssetPath(relativePath: string) {
   return absolute;
 }
 
+const IMAGE_TYPES: Record<string, string> = {
+  ".gif": "image/gif",
+  ".ico": "image/x-icon",
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+};
+
+export function readSiteAsset(relativePath: string) {
+  const type = IMAGE_TYPES[extname(relativePath).toLowerCase()];
+  if (!type) throw new Error(`Unsupported site asset type: ${extname(relativePath)}`);
+  return { type, body: readFileSync(siteAssetPath(relativePath)) };
+}
+
 export function siteAssetDataUrl(relativePath: string) {
-  const mimeType = {
-    ".ico": "image/x-icon",
-    ".png": "image/png",
-    ".svg": "image/svg+xml",
-    ".webp": "image/webp",
-  }[extname(relativePath).toLowerCase()];
-  if (!mimeType) throw new Error(`Unsupported site asset type: ${extname(relativePath)}`);
-  return `data:${mimeType};base64,${readFileSync(siteAssetPath(relativePath)).toString("base64")}`;
+  const { type, body } = readSiteAsset(relativePath);
+  return `data:${type};base64,${body.toString("base64")}`;
 }

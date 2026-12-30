@@ -449,6 +449,14 @@ describe("site configuration", () => {
     ).toBe(true);
   });
 
+  test("accepts every image type the page can show", () => {
+    for (const type of ["ico", "png", "svg", "webp", "jpg", "jpeg", "gif", "PNG"]) {
+      const file = `./assets/logo.${type}`;
+      const brand = { ...example.brand, logoLightPath: file, logoDarkPath: file };
+      expect(siteConfigIssues({ ...example, brand })).toEqual([]);
+    }
+  });
+
   test("names an image that the page or an email cannot show", () => {
     const issues = siteConfigIssues({
       ...example,
