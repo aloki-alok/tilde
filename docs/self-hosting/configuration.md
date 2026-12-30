@@ -68,7 +68,7 @@ Email is off until you set it up:
 }
 ```
 
-`templates.logoPath` puts a logo in the emails. Email backgrounds are dark, so use a light-colored PNG. Without it, the emails show `displayName` as text.
+`templates.logoPath` puts a logo in the emails. Email backgrounds are dark, so use a light-colored PNG. Without it, the emails show `displayName` as text. Emails load the logo from your status page, so the page must be reachable from the internet. If a mail app blocks pictures, the reader sees `brand.logoAlt`.
 
 Emails go out through Amazon SES. Read [Amazon SES](ses.md) before you change `enabled` to `true`.
 
