@@ -35,11 +35,24 @@ function dayTooltip(tooltip: HTMLElement) {
     tooltip.style.top = `${box.top + scrollY - 8}px`;
   }
 
-  return { show, hide };
+  function keep() {
+    const slug = current?.closest<HTMLElement>("[data-component-slug]")?.dataset.componentSlug;
+    const date = current?.dataset.date;
+    hide();
+    return () => {
+      const bar = document.querySelector<HTMLElement>(`[data-component-slug="${slug}"] .days`);
+      const day = [...(bar?.querySelectorAll("i") ?? [])].findIndex(
+        (item) => item.dataset.date === date,
+      );
+      if (bar && day >= 0) show(bar, day);
+    };
+  }
+
+  return { show, hide, keep };
 }
 
 export function startDayDetails(root: HTMLElement, tooltip: HTMLElement) {
-  const { show, hide } = dayTooltip(tooltip);
+  const { show, hide, keep } = dayTooltip(tooltip);
 
   function point(event: PointerEvent) {
     const bar = barAt(event);
@@ -80,5 +93,5 @@ export function startDayDetails(root: HTMLElement, tooltip: HTMLElement) {
     show(bar, next);
   });
 
-  return { hide };
+  return { keep };
 }

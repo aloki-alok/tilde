@@ -764,6 +764,18 @@ dialog .button-main {
   font-size: 0.875rem;
 }
 
+.footer-end button {
+  min-height: 44px;
+  margin-block: -11px;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+}
+
+.footer-end button:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 900px) {
   .service,
   .no-icons .service {

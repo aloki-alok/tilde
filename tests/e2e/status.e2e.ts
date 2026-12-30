@@ -161,6 +161,90 @@ test("old, broken and unreachable data never reads as healthy", async ({ page })
   await expect(headline(page)).toHaveText("Status data is delayed");
 });
 
+type Damage = (snapshot: StatusSnapshot) => void;
+const damaged: Record<string, Damage> = {
+  "a day with an unreadable date": (snapshot) => {
+    snapshot.components[0].state = "major_outage";
+    snapshot.components[1].history[3].date = "2026-09-07T00:00:00Z";
+  },
+  "only some of the services": (snapshot) => {
+    snapshot.components = snapshot.components.slice(0, 1);
+  },
+  "a service from another site": (snapshot) => {
+    Object.assign(snapshot.components[1], { slug: "someone-else", name: "Someone else" });
+  },
+};
+for (const [name, damage] of Object.entries(damaged)) {
+  test(`live data with ${name} is not shown and turns to no data`, async ({ page }) => {
+    await page.clock.install();
+    await serve(page, (snapshot) => {
+      snapshot.sourceRevision = "damaged-data-test-0001";
+      damage(snapshot);
+    });
+    await page.goto("/");
+    await expect(page.locator("[data-checked]")).toContainText("Last checked");
+    await expect(page.locator("[data-state]")).toHaveCount(5);
+    await expect(page.locator("main")).not.toContainText("Someone else");
+    await page.clock.fastForward(20 * 60_000);
+    await expect(headline(page)).toHaveText("Status data is delayed");
+    await expect(page.locator("[data-state]")).toHaveText(Array(5).fill("No data"));
+  });
+}
+
+test("a refresh keeps the day a keyboard user is reading", async ({ page }) => {
+  await page.clock.install();
+  await serve(page, () => {});
+  await page.goto("/");
+  await expect(page.locator("[data-checked]")).toContainText("Last checked");
+  const bar = page.locator(".days").first();
+  await bar.focus();
+  for (let step = 0; step < 6; step += 1) await page.keyboard.press("ArrowLeft");
+  const day = await bar.getAttribute("aria-valuetext");
+  await page.unrouteAll({ behavior: "wait" });
+  await serve(page, (snapshot) => {
+    snapshot.sourceRevision = "keyboard-refresh-0001";
+    Object.assign(snapshot.components[0].history[89], {
+      state: "major_outage",
+      severity: "major",
+      uptime: 97,
+      downMinutes: 43,
+    });
+  });
+  await page.clock.runFor(61_000);
+  await expect(bar.locator("i").last()).toHaveClass(/mark-outage/);
+  await expect(bar).toBeFocused();
+  await expect(bar).toHaveAttribute("aria-valuetext", day ?? "");
+  await expect(page.locator("#day-details")).toBeVisible();
+});
+
+test("a visitor can pause the moving art, and it stays paused", async ({ page }) => {
+  await page.goto("/v/operational/");
+  const picture = async () => {
+    const hero = page.locator("[data-hero]");
+    await hero.scrollIntoViewIfNeeded();
+    return hero.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL().slice(-4_000));
+  };
+  const first = await picture();
+  await expect.poll(picture).not.toBe(first);
+  const control = page.locator("[data-motion]");
+  await expect(control).toHaveText("Pause animation");
+  await control.press("Enter");
+  await expect(control).toHaveText("Play animation");
+  await picture();
+  await page.waitForTimeout(300);
+  const still = await picture();
+  await page.waitForTimeout(300);
+  expect(await picture()).toBe(still);
+  await page.reload();
+  await expect(control).toHaveText("Play animation");
+  await control.press("Enter");
+  const moving = await picture();
+  await expect.poll(picture).not.toBe(moving);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(control).toBeHidden();
+});
+
 test("a damaged link still loads the live status", async ({ page }) => {
   await serve(page, () => {});
   await page.goto("/#%");

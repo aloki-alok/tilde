@@ -10,6 +10,7 @@ import { startDayDetails } from "./day-details";
 import { required } from "./dom";
 import { startHero } from "./hero";
 import { startLatencyCharts } from "./latency-chart";
+import { startMotionControl } from "./motion-control";
 import { startSubscribe } from "./subscribe";
 
 const REQUEST_TIMEOUT_MS = 8_000;
@@ -31,6 +32,7 @@ const latencyCharts = startLatencyCharts(
     `${formatDate(iso, view.locale, view.timeZone)}, ${formatTime(iso, view.locale, view.timeZone)}`,
 );
 startSubscribe();
+startMotionControl(hero);
 
 function showYourTime() {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -56,7 +58,7 @@ function replaceSection(selector: string, html: string) {
   const focused = section.contains(document.activeElement)
     ? document.activeElement?.closest<HTMLElement>("[data-component-slug], details")
     : undefined;
-  dayDetails.hide();
+  const showDayAgain = dayDetails.keep();
   section.innerHTML = html;
   for (const id of open) document.getElementById(id)?.setAttribute("open", "");
   if (focused?.id) document.getElementById(focused.id)?.querySelector("summary")?.focus();
@@ -64,6 +66,7 @@ function replaceSection(selector: string, html: string) {
     section
       .querySelector<HTMLElement>(`[data-component-slug="${focused.dataset.componentSlug}"] .days`)
       ?.focus();
+  showDayAgain();
 }
 
 function showStatus() {
@@ -107,9 +110,12 @@ function updateLatency() {
 
 function apply(next: StatusSnapshot) {
   if (Date.parse(next.generatedAt) < Date.parse(snapshot.generatedAt)) return;
+  const notices = renderNotices(next, view);
+  const past = renderPast(next, view);
+  renderServices(next, view, true);
   snapshot = next;
-  replaceSection("[data-notices]", renderNotices(snapshot, view));
-  replaceSection("[data-past]", renderPast(snapshot, view));
+  replaceSection("[data-notices]", notices);
+  replaceSection("[data-past]", past);
   updateLatency();
   showYourTime();
   root.dataset.sourceRevision = snapshot.sourceRevision;
@@ -126,7 +132,7 @@ async function load() {
     });
     if (!response.ok) return;
     const next: unknown = await response.json();
-    if (!isLiveSnapshot(next)) return;
+    if (!isLiveSnapshot(next, Object.keys(view.components))) return;
     const served = Date.parse(response.headers.get("Date") ?? "");
     const age = Number(response.headers.get("Age") ?? 0) || 0;
     if (Number.isFinite(served)) clockOffset = served + age * 1000 - Date.now();

@@ -30,6 +30,8 @@ class Hero {
   private time = 2;
   private lastFrame = 0;
   private onScreen = true;
+  private paused = false;
+  private request = 0;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -47,14 +49,28 @@ class Hero {
     new IntersectionObserver(([entry]) => {
       this.onScreen = entry.isIntersecting;
     }).observe(canvas);
-    this.still.addEventListener("change", () => requestAnimationFrame(this.frame));
+    this.still.addEventListener("change", () => this.play());
     document.fonts.ready.then(() => this.resize());
-    requestAnimationFrame(this.frame);
+    this.play();
+  }
+
+  pause(paused: boolean) {
+    this.paused = paused;
+    this.play();
+  }
+
+  private isResting() {
+    return this.paused || this.still.matches;
+  }
+
+  private play() {
+    cancelAnimationFrame(this.request);
+    if (!this.isResting()) this.request = requestAnimationFrame(this.frame);
   }
 
   show(next: LookName) {
     this.look = next;
-    if (this.still.matches) this.wave = { ...WAVES[next] };
+    if (this.isResting()) this.wave = { ...WAVES[next] };
     if (this.width === 0) return;
     this.cutLetters();
     this.draw();
@@ -171,8 +187,7 @@ class Hero {
   }
 
   private frame = (now: number) => {
-    if (this.still.matches) return;
-    requestAnimationFrame(this.frame);
+    this.request = requestAnimationFrame(this.frame);
     if (!this.onScreen || now - this.lastFrame < FRAME_MS) return;
     const elapsed = Math.min(0.1, (now - this.lastFrame) / 1000);
     this.lastFrame = now;
@@ -187,5 +202,7 @@ class Hero {
 
 export function startHero(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("2d");
-  return context ? new Hero(canvas, context) : { show(_look: LookName) {} };
+  return context
+    ? new Hero(canvas, context)
+    : { show(_look: LookName) {}, pause(_paused: boolean) {} };
 }

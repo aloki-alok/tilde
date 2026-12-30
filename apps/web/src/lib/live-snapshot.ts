@@ -61,9 +61,16 @@ const isMaintenance = (event: unknown) =>
 const isDay = (day: unknown) =>
   isRecord(day) &&
   isTimestamp(day.date) &&
+  /^\d{4}-\d{2}-\d{2}$/.test(day.date) &&
   isOneOf(day.state, states) &&
   isNumberUpTo(day.downMinutes, 1440) &&
   (day.uptime === null || isNumberUpTo(day.uptime, 100));
+
+const isInDateOrder = (days: unknown[]) =>
+  days.every(
+    (day, index) =>
+      index === 0 || String((days[index - 1] as Fields).date) < String((day as Fields).date),
+  );
 
 function isLatency(value: unknown, latest: number) {
   if (value === null) return true;
@@ -94,9 +101,10 @@ const isComponent = (component: unknown, generatedAt: number) =>
   Date.parse(component.latestObservedAt) <= generatedAt &&
   every(component.history, isDay) &&
   component.history.length === HISTORY_DAYS &&
+  isInDateOrder(component.history) &&
   isLatency(component.latency, Date.parse(component.latestObservedAt));
 
-export function isLiveSnapshot(value: unknown): value is StatusSnapshot {
+export function isLiveSnapshot(value: unknown, expectedSlugs: string[]): value is StatusSnapshot {
   if (!isRecord(value) || value.schemaVersion !== "1.0.0") return false;
   if (!isTimestamp(value.generatedAt) || !isTimestamp(value.latestCheckAt)) return false;
   if (typeof value.sourceRevision !== "string" || value.sourceRevision.length < 8) return false;
@@ -104,8 +112,8 @@ export function isLiveSnapshot(value: unknown): value is StatusSnapshot {
   if (!every(value.components, (component) => isComponent(component, generatedAt))) return false;
   const slugs = value.components.map((component) => (component as Fields).slug);
   return (
-    slugs.length > 0 &&
-    new Set(slugs).size === slugs.length &&
+    slugs.length === expectedSlugs.length &&
+    expectedSlugs.every((slug) => slugs.includes(slug)) &&
     every(value.activeIncidents, isIncident) &&
     every(value.scheduledMaintenance, isMaintenance) &&
     every(value.recentEvents, (event) => isIncident(event) || isMaintenance(event))
