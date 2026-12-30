@@ -1,10 +1,20 @@
 const KEY = "status-animation";
 
+function storage() {
+  try {
+    return window.sessionStorage;
+  } catch (error) {
+    console.warn("This browser blocks storage, so a paused animation plays again next time", error);
+    return undefined;
+  }
+}
+
 export function startMotionControl(hero: { pause(paused: boolean): void }) {
   const button = document.querySelector<HTMLButtonElement>("[data-motion]");
   if (!button) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let paused = sessionStorage.getItem(KEY) === "paused";
+  const saved = storage();
+  let paused = saved?.getItem(KEY) === "paused";
 
   const update = () => {
     button.hidden = still.matches;
@@ -13,7 +23,7 @@ export function startMotionControl(hero: { pause(paused: boolean): void }) {
   };
   button.addEventListener("click", () => {
     paused = !paused;
-    sessionStorage.setItem(KEY, paused ? "paused" : "playing");
+    saved?.setItem(KEY, paused ? "paused" : "playing");
     update();
   });
   still.addEventListener("change", update);

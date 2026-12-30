@@ -216,6 +216,22 @@ test("a refresh keeps the day a keyboard user is reading", async ({ page }) => {
   await expect(page.locator("#day-details")).toBeVisible();
 });
 
+test("a browser that blocks storage still shows live status", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "sessionStorage", {
+      get() {
+        throw new DOMException("Access is denied", "SecurityError");
+      },
+    });
+  });
+  await serve(page, () => {});
+  await page.goto("/");
+  await expect(page.locator("[data-checked]")).toContainText("Last checked");
+  const control = page.locator("[data-motion]");
+  await control.press("Enter");
+  await expect(control).toHaveText("Play animation");
+});
+
 test("a visitor can pause the moving art, and it stays paused", async ({ page }) => {
   await page.goto("/v/operational/");
   const picture = async () => {
