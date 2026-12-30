@@ -41,14 +41,14 @@
   margin-top: 28px;
 }
 
-.actions .button-main {
+.actions a.button-main {
   display: inline-flex;
   align-items: center;
   padding: 0 24px;
   text-decoration: none;
 }
 
-.actions .button-main:hover {
+.actions a.button-main:hover {
   text-decoration: underline;
 }
 
@@ -81,6 +81,7 @@
 
 .copy > * {
   grid-area: 1 / 1;
+  text-align: center;
 }
 
 .copy[data-copied] [data-copy-label] {

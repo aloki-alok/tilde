@@ -26,8 +26,11 @@ test("one button copies the whole setup prompt", async ({ page }) => {
   });
   await page.goto(address);
   const shown = await page.locator(".setup pre").textContent();
-  await page.getByRole("button", { name: "Copy the prompt" }).first().click();
+  const button = page.locator(".setup .copy");
+  const before = await button.boundingBox();
+  await button.click();
   await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+  expect((await button.boundingBox())?.width).toBe(before?.width);
   expect(await page.locator("html").getAttribute("data-clipboard")).toBe(shown);
   expect(shown).toContain("/main/skills/status-site-setup/SKILL.md");
 });
