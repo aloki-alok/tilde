@@ -9,12 +9,10 @@
       "**/*.css",
       "**/*.json",
       "!**/dist",
-      "!**/cdk.out",
       "!**/.astro",
       "!**/node_modules",
       "!**/playwright-report",
-      "!**/test-results",
-      "!**/worker-env.d.ts"
+      "!**/test-results"
     ]
   },
   "formatter": {

@@ -3,6 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "exports": {
+    "./app": "./src/app.ts",
+    "./sink": "./src/sink.ts"
+  },
   "scripts": {
     "start": "bun src/index.ts",
     "test": "bun test",

@@ -39,4 +39,18 @@ describe("createMonitorApp", () => {
     app.stop();
     expect(timers.active.size).toBe(0);
   });
+
+  test("checks every service once on demand, so the first page has real results", async () => {
+    const published: string[] = [];
+    const app = createMonitorApp({
+      site: testSite(),
+      store: new MonitorStore(new Database(":memory:")),
+      sink: { publish: async (_name, body) => void published.push(body) },
+      fetchImpl: (async () => new Response("ok")) as unknown as typeof fetch,
+      log: () => {},
+    });
+    await app.checkAll();
+    await app.publish();
+    expect(JSON.parse(published[0]).components[0].state).toBe("operational");
+  });
 });

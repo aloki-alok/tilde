@@ -7,12 +7,9 @@
     ".": "./src/index.ts",
     "./site": "./src/site.ts",
     "./snapshot": "./src/snapshot.ts",
-    "./notification": "./src/notification.ts",
-    "./notification-authoring": "./src/notification-authoring.ts",
     "./subscription": "./src/subscription.ts",
     "./schema": "./src/schema.ts",
-    "./truth": "./src/truth.ts",
-    "./uptime-kuma-export": "./src/uptime-kuma-export.ts"
+    "./truth": "./src/truth.ts"
   },
   "dependencies": {
     "@sinclair/typebox": "0.34.52"

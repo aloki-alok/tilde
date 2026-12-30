@@ -25,7 +25,7 @@ const StatusCodeRangeSchema = Type.String({ pattern: "^\\d{3}(-\\d{3})?$" });
 
 const SecretReferenceSchema = Type.Object(
   {
-    provider: Type.Union([Type.Literal("aws-secrets-manager"), Type.Literal("environment")]),
+    provider: Type.Literal("environment"),
     reference: Type.String({ minLength: 3, maxLength: 300, pattern: "\\S" }),
   },
   { additionalProperties: false },
@@ -123,46 +123,28 @@ const SenderFields = {
   replyToEmail: Type.Optional(Type.String({ pattern: EMAIL.source, minLength: 3, maxLength: 254 })),
 };
 
-const EmailDeliverySchema = Type.Union([
-  Type.Object(
-    {
-      provider: Type.Literal("ses"),
-      region: Type.String({
-        minLength: 3,
-        maxLength: 30,
-        pattern: "^[a-z]{2}-[a-z]+-[0-9]+$",
-      }),
-      ...SenderFields,
-      contactListName: Type.String({
-        minLength: 1,
-        maxLength: 64,
-        pattern: "^[A-Za-z0-9_-]+$",
-      }),
-      topicName: Type.String({
-        minLength: 1,
-        maxLength: 64,
-        pattern: "^[A-Za-z0-9_-]+$",
-      }),
-    },
-    { additionalProperties: false },
-  ),
-  Type.Object(
-    {
-      provider: Type.Literal("smtp"),
-      connection: SecretReferenceSchema,
-      ...SenderFields,
-    },
-    { additionalProperties: false },
-  ),
-  Type.Object(
-    {
-      provider: Type.Literal("resend"),
-      connection: SecretReferenceSchema,
-      ...SenderFields,
-    },
-    { additionalProperties: false },
-  ),
-]);
+const EmailDeliverySchema = Type.Object(
+  {
+    provider: Type.Literal("ses"),
+    region: Type.String({
+      minLength: 3,
+      maxLength: 30,
+      pattern: "^[a-z]{2}-[a-z]+-[0-9]+$",
+    }),
+    ...SenderFields,
+    contactListName: Type.String({
+      minLength: 1,
+      maxLength: 64,
+      pattern: "^[A-Za-z0-9_-]+$",
+    }),
+    topicName: Type.String({
+      minLength: 1,
+      maxLength: 64,
+      pattern: "^[A-Za-z0-9_-]+$",
+    }),
+  },
+  { additionalProperties: false },
+);
 
 const EmailTemplateSchema = Type.Object(
   {
@@ -518,15 +500,6 @@ export function siteConfigIssues(input: unknown): SiteConfigIssue[] {
       "/subscriptions/delivery/senderName",
       config.subscriptions.delivery.senderName ?? config.displayName,
     ]);
-    if (
-      config.subscriptions.delivery.provider === "smtp" ||
-      config.subscriptions.delivery.provider === "resend"
-    ) {
-      textValues.push([
-        "/subscriptions/delivery/connection/reference",
-        config.subscriptions.delivery.connection.reference,
-      ]);
-    }
     const templates = config.subscriptions.templates;
     const optionalTexts: Array<[string, string | undefined]> = [
       ["/subscriptions/templates/headerMedia/alt", templates?.headerMedia?.alt],

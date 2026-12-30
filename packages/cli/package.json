@@ -6,6 +6,9 @@
   "bin": {
     "uptime-status": "./src/index.ts"
   },
+  "exports": {
+    "./commands": "./src/commands.ts"
+  },
   "scripts": {
     "test": "bun test",
     "typecheck": "bunx tsc --noEmit -p tsconfig.json"

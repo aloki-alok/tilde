@@ -33,6 +33,13 @@ export function initSite(destination: string) {
   return target;
 }
 
+export function fillSiteFolder(folder: string) {
+  const target = resolve(folder);
+  if (existsSync(resolve(target, "status.config.json"))) return false;
+  cpSync(templateRoot, target, { recursive: true, errorOnExist: false, force: false });
+  return true;
+}
+
 export function validateSiteFile(path: string): ValidationResult {
   const absolute = resolve(path);
   try {
@@ -79,17 +86,6 @@ function environmentSecretEntries(config: SiteConfig): Array<[string, string]> {
       secrets.push([`monitoring.sources.${index}.connection`, source.connection.reference]);
     }
   });
-  if (
-    config.subscriptions.enabled &&
-    (config.subscriptions.delivery.provider === "smtp" ||
-      config.subscriptions.delivery.provider === "resend") &&
-    config.subscriptions.delivery.connection.provider === "environment"
-  ) {
-    secrets.push([
-      "subscriptions.delivery.connection",
-      config.subscriptions.delivery.connection.reference,
-    ]);
-  }
   return secrets;
 }
 

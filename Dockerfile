@@ -1,34 +1,35 @@
 # syntax=docker/dockerfile:1
-# Runs the native monitor (apps/monitor): probes, stores, rolls up, and publishes a
-# snapshot outward. It does not serve the public page.
-#
-# The runtime ships a single compiled binary and no node_modules. That is not premature
-# tuning: a workspace install drags in aws-cdk-lib, workerd, miniflare and biome for sibling
-# packages the monitor never imports, which put the image at 1.07GB on the host. The box this
-# is built for has an 8GB root volume shared with Uptime Kuma, Grafana and Loki, so image size
-# is a production risk rather than a nicety.
 
-FROM oven/bun:1.3.14-alpine AS build
+FROM oven/bun:1.3.14-alpine AS source
 WORKDIR /app
 COPY . .
-RUN bun install --frozen-lockfile
-# musl target so the binary runs on Alpine. bun:sqlite is built into the runtime and is
-# bundled by --compile, so the image needs no SQLite package of its own.
-RUN bun build --compile --target=bun-linux-x64-musl apps/monitor/src/index.ts --outfile /monitor
-RUN bun build --compile --target=bun-linux-x64-musl apps/api/src/server.ts --outfile /status-api
+RUN bun install --frozen-lockfile --production
 
-FROM alpine:3.22 AS runtime
+FROM source AS binaries
+RUN bun build --compile apps/monitor/src/index.ts --outfile /monitor
+RUN bun build --compile apps/api/src/server.ts --outfile /status-api
+
+FROM alpine:3.22 AS monitor
 WORKDIR /app
-# The musl-compiled binary links against libstdc++, which bare Alpine does not ship.
 RUN apk add --no-cache libstdc++ && addgroup -S monitor && adduser -S -G monitor -h /app -H monitor
-COPY --from=build /monitor /usr/local/bin/monitor
-COPY --from=build /status-api /usr/local/bin/status-api
+COPY --from=binaries /monitor /usr/local/bin/monitor
+COPY --from=binaries /status-api /usr/local/bin/status-api
 RUN printf '#!/bin/sh\nexec /usr/local/bin/monitor --operator "$@"\n' > /usr/local/bin/status && chmod 755 /usr/local/bin/status
-
-# STATUS_DATABASE must point inside this volume so history survives the container being
-# replaced. Losing it means losing every day since the migration cutoff.
 RUN mkdir -p /data && chown -R monitor:monitor /app /data
 VOLUME ["/data"]
-
 USER monitor
 ENTRYPOINT ["/usr/local/bin/monitor"]
+
+FROM source AS server
+RUN apk add --no-cache su-exec tini
+COPY docker/run-as-folder-owner.sh /usr/local/bin/run-as-folder-owner
+COPY docker/status.sh /usr/local/bin/status
+RUN mkdir -p apps/web/dist apps/web/.astro node_modules/.astro node_modules/.vite apps/web/node_modules/.astro apps/web/node_modules/.vite \
+  && chmod -R a+rwX apps/web node_modules/.astro node_modules/.vite
+ENV HOME=/tmp ASTRO_TELEMETRY_DISABLED=1 NODE_ENV=production \
+  STATUS_SITE_CONFIG=/status/status.config.json STATUS_DATABASE=/status/data/monitor.db
+VOLUME ["/status"]
+EXPOSE 8080
+HEALTHCHECK --interval=30s --start-period=60s CMD wget -q -O /dev/null http://127.0.0.1:8080/current.json
+ENTRYPOINT ["tini", "--", "run-as-folder-owner"]
+CMD ["bun", "apps/server/src/index.ts", "/status"]

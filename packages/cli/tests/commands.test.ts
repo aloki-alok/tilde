@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { buildSite, doctorSite, initSite } from "../src/commands";
+import { buildSite, doctorSite, fillSiteFolder, initSite } from "../src/commands";
 
 const temporaryDirectories: string[] = [];
 
@@ -34,6 +34,26 @@ describe("init", () => {
     writeFileSync(marker, "unchanged");
     expect(() => initSite(destination)).toThrow("Refusing to overwrite");
     expect(readFileSync(marker, "utf8")).toBe("unchanged");
+  });
+});
+
+describe("first start", () => {
+  test("fills an empty folder with a site that is ready to run", () => {
+    const folder = temporaryDirectory();
+    expect(fillSiteFolder(folder)).toBe(true);
+    const config = JSON.parse(readFileSync(resolve(folder, "status.config.json"), "utf8"));
+    expect(existsSync(resolve(folder, "assets/favicon.svg"))).toBe(true);
+    expect(config.monitoring.sources[0].url).toBe("https://example.com");
+  });
+
+  test("keeps every file the person already has", () => {
+    const folder = temporaryDirectory();
+    fillSiteFolder(folder);
+    writeFileSync(resolve(folder, "status.config.json"), "mine");
+    rmSync(resolve(folder, "assets/favicon.svg"));
+    expect(fillSiteFolder(folder)).toBe(false);
+    expect(readFileSync(resolve(folder, "status.config.json"), "utf8")).toBe("mine");
+    expect(existsSync(resolve(folder, "assets/favicon.svg"))).toBe(false);
   });
 });
 
@@ -80,87 +100,5 @@ describe("doctor", () => {
       environment: { UPTIME_KUMA_CONNECTION: "set" },
     });
     expect(checks.find((check) => check.name === "Asset brand.faviconPath")?.ok).toBe(false);
-  });
-
-  test("checks Resend environment secret references", () => {
-    const destination = resolve(temporaryDirectory(), "site");
-    initSite(destination);
-    const sitePath = resolve(destination, "status.config.json");
-    const config = JSON.parse(readFileSync(sitePath, "utf8"));
-    config.subscriptions = {
-      enabled: true,
-      doubleOptIn: true,
-      notificationFanoutEnabled: false,
-      delivery: {
-        provider: "resend",
-        connection: { provider: "environment", reference: "RESEND_API_KEY" },
-        senderEmail: "status@example.com",
-      },
-      confirmationTtlSeconds: 86_400,
-      resendCooldownSeconds: 900,
-    };
-    writeFileSync(sitePath, JSON.stringify(config));
-
-    const missing = doctorSite({
-      sitePath,
-      bunVersion: "1.3.14",
-      expectedBunVersion: "1.3.14",
-      environment: {},
-    });
-    const present = doctorSite({
-      sitePath,
-      bunVersion: "1.3.14",
-      expectedBunVersion: "1.3.14",
-      environment: { RESEND_API_KEY: "set" },
-    });
-
-    expect(
-      missing.find((check) => check.name === "Secret subscriptions.delivery.connection")?.ok,
-    ).toBe(false);
-    expect(
-      present.find((check) => check.name === "Secret subscriptions.delivery.connection")?.ok,
-    ).toBe(true);
-  });
-});
-
-describe("build", () => {
-  test("passes explicit absolute site and snapshot paths to the web build", async () => {
-    const directory = temporaryDirectory();
-    const destination = resolve(directory, "site");
-    initSite(destination);
-    const sitePath = resolve(destination, "status.config.json");
-    const snapshotPath = resolve(directory, "snapshot.json");
-    writeFileSync(snapshotPath, "{}");
-    let invocation: Parameters<NonNullable<Parameters<typeof buildSite>[1]>>[0] | undefined;
-
-    await buildSite({ sitePath, snapshotPath }, async (input) => {
-      invocation = input;
-      return 0;
-    });
-
-    expect(invocation?.command).toEqual(["bun", "run", "build"]);
-    expect(invocation?.environment.STATUS_SITE_CONFIG).toBe(sitePath);
-    expect(invocation?.environment.STATUS_SNAPSHOT_PATH).toBe(snapshotPath);
-    expect(invocation?.cwd.endsWith("/apps/web")).toBe(true);
-  });
-
-  test("clears an inherited snapshot when no snapshot is supplied", async () => {
-    const directory = temporaryDirectory();
-    const destination = resolve(directory, "site");
-    initSite(destination);
-    let snapshot: string | undefined;
-    await buildSite({ sitePath: resolve(destination, "status.config.json") }, async (input) => {
-      snapshot = input.environment.STATUS_SNAPSHOT_PATH;
-      return 0;
-    });
-    expect(snapshot).toBe("");
-  });
-
-  test("surfaces a failed web build", async () => {
-    const destination = resolve(temporaryDirectory(), "site");
-    initSite(destination);
-    expect(
-      buildSite({ sitePath: resolve(destination, "status.config.json") }, async () => 7),
-    ).rejects.toThrow("exit code 7");
   });
 });

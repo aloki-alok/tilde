@@ -68,6 +68,10 @@ export function createMonitorApp(options: MonitorAppOptions) {
     }, DAY_SECONDS * 1000);
   }
 
+  async function checkAll() {
+    await Promise.all(targets.map(handleCheck));
+  }
+
   function start() {
     pruneOnce();
     scheduler.start();
@@ -85,5 +89,5 @@ export function createMonitorApp(options: MonitorAppOptions) {
     if (pruneTimer !== null) clearTimeoutImpl(pruneTimer);
   }
 
-  return { start, stop, publish, pruneOnce, targets };
+  return { start, stop, checkAll, publish, pruneOnce, targets };
 }

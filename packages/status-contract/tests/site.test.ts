@@ -255,7 +255,7 @@ describe("site configuration", () => {
     ).toBe(false);
   });
 
-  test("accepts SMTP through a secret reference with site-owned template options", () => {
+  test("accepts site-owned template options", () => {
     expect(
       validateSiteConfig({
         ...example,
@@ -264,11 +264,10 @@ describe("site configuration", () => {
           doubleOptIn: true,
           notificationFanoutEnabled: false,
           delivery: {
-            provider: "smtp",
-            connection: {
-              provider: "aws-secrets-manager",
-              reference: "example/status/smtp",
-            },
+            provider: "ses",
+            region: "us-east-1",
+            contactListName: "status-updates",
+            topicName: "incidents",
             senderName: "Example Service status",
             senderEmail: "status@example.com",
             replyToEmail: "support@example.com",
@@ -292,35 +291,16 @@ describe("site configuration", () => {
     ).toBe(true);
   });
 
-  test("accepts Resend through a secret reference", () => {
-    expect(
-      validateSiteConfig({
-        ...example,
-        subscriptions: {
-          enabled: true,
-          doubleOptIn: true,
-          notificationFanoutEnabled: false,
-          delivery: {
-            provider: "resend",
-            connection: { provider: "environment", reference: "RESEND_API_KEY" },
-            senderName: "Example Service status",
-            senderEmail: "status@example.com",
-          },
-          confirmationTtlSeconds: 86_400,
-          resendCooldownSeconds: 900,
-        },
-      }),
-    ).toBe(true);
-  });
-
   test("rejects inline template markup and unsafe mail asset paths", () => {
-    const smtp = {
+    const enabled = {
       enabled: true,
       doubleOptIn: true,
       notificationFanoutEnabled: false,
       delivery: {
-        provider: "smtp",
-        connection: { provider: "environment", reference: "SMTP_CONNECTION" },
+        provider: "ses",
+        region: "us-east-1",
+        contactListName: "status-updates",
+        topicName: "incidents",
         senderEmail: "status@example.com",
       },
       confirmationTtlSeconds: 86_400,
@@ -330,14 +310,14 @@ describe("site configuration", () => {
     expect(
       validateSiteConfig({
         ...example,
-        subscriptions: { ...smtp, templates: { rawHtml: "<script>bad()</script>" } },
+        subscriptions: { ...enabled, templates: { rawHtml: "<script>bad()</script>" } },
       }),
     ).toBe(false);
     expect(
       validateSiteConfig({
         ...example,
         subscriptions: {
-          ...smtp,
+          ...enabled,
           templates: {
             headerMedia: { path: "./../private.gif", alt: "Private image" },
           },
