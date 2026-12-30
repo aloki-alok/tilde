@@ -3,7 +3,8 @@
 FROM oven/bun:1.3.14-alpine AS source
 WORKDIR /app
 COPY . .
-RUN bun install --frozen-lockfile --production
+RUN bun install --frozen-lockfile --production \
+  && rm -rf node_modules/.bun/*-gnu@* node_modules/.bun/@img+* /root/.bun/install/cache
 
 FROM source AS binaries
 RUN bun build --compile apps/monitor/src/index.ts --outfile /monitor
