@@ -1,6 +1,6 @@
 # Amazon SES
 
-`status-api` handles sign-ups and sends email through Amazon SES. It keeps subscribers in the monitor's SQLite database, sends a confirmation first, and reads bounces and complaints from an SQS queue. It does not create any AWS resource: you create the sender, the configuration set and the queue.
+The container takes sign-ups and sends email through Amazon SES. It keeps subscribers in the same database as your history, sends a confirmation first, and reads bounces and complaints from an SQS queue. It does not create any AWS resource: you create the sender, the configuration set and the queue.
 
 Keep both subscription acceptance and notification fanout disabled until every applicable gate below has passed in the site's selected AWS account and region.
 
@@ -33,21 +33,17 @@ The site schema accepts SES settings only when subscriptions are enabled:
 
 ## Run it
 
-The Docker image holds `status-api` beside the monitor. Add `--entrypoint status-api` to `docker run`, because the image starts the monitor by default. Use the same `/data` volume and `/site` folder, and set these variables:
+When `subscriptions.enabled` is `true`, the container also starts the mail service. Put these variables in a file that only you can read, and add `--env-file mail.env` to the start command:
 
 | Variable | Value |
 | --- | --- |
-| `STATUS_SITE_CONFIG` | Path to `status.config.json` |
-| `STATUS_SITE_ROOT` | The folder that holds the config and its assets |
-| `STATUS_DATABASE` | The monitor's database file |
-| `STATUS_PUBLIC_BASE_URL` | The page's address, such as `https://status.example.com` |
 | `STATUS_SES_CONFIGURATION_SET` | The SES configuration set |
 | `STATUS_SES_FEEDBACK_QUEUE_URL` | The SQS queue that receives bounces and complaints |
-| `STATUS_LOOKUP_PEPPER`, `STATUS_CONFIRMATION_PEPPER`, `STATUS_UNSUBSCRIBE_PEPPER`, `STATUS_RATE_LIMIT_PEPPER` | Four different random secrets of at least 32 bytes |
+| `STATUS_LOOKUP_PEPPER`, `STATUS_CONFIRMATION_PEPPER`, `STATUS_UNSUBSCRIBE_PEPPER`, `STATUS_RATE_LIMIT_PEPPER` | Four different random secrets of at least 32 bytes. Never change them later, or old links stop working |
 | `STATUS_SUBSCRIPTION_ACCEPTANCE_ENABLED` | `true` to accept sign-ups |
-| `PORT` | Optional. The default is 3000 |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Only when the server has no AWS role of its own |
 
-Route `/api/v1/subscriptions` and everything below it to this server from the page's own hostname. Your proxy must set `X-Forwarded-For`, because the sign-up limit counts requests per address.
+Links in the emails use `https://` and `domains.primary`. The page must be behind an HTTPS proxy that sets `X-Forwarded-For`, because the sign-up limit counts requests per address. Start the container with `-p 127.0.0.1:8080:8080`. With a plain `-p 8080:8080`, a visitor can go around the proxy and the limit.
 
 ## Gate 1: sender readiness
 

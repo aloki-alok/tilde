@@ -5,9 +5,9 @@ test-results
 coverage
 playwright-report
 .astro
-cdk.out
+docs
 .env
 .env.*
-!.env.example
 *.local.md
 .DS_Store
+my-status

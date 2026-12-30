@@ -4,7 +4,7 @@ import {
   type HistoryImportPlan,
   validateHistoryImportBundle,
   validateHistoryImportPlan,
-} from "@uptime-status/domain";
+} from "@tilde/domain";
 
 export type ExistingHistoryRecord = {
   componentId: string;

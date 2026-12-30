@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
-import type { Incident } from "@uptime-status/domain";
+import type { Incident } from "@tilde/domain";
 import { CuratedStore } from "../../../monitor/src/curated";
 import { testSite } from "../../../monitor/tests/fixtures";
 import { SqliteNotificationRepository } from "../../src/delivery/sqlite-notifications";

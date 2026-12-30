@@ -1,1 +1,1 @@
-export { normalizeEmail } from "@uptime-status/domain/subscription";
+export { normalizeEmail } from "@tilde/domain/subscription";

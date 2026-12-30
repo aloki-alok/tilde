@@ -1,4 +1,4 @@
-import type { SiteConfig } from "@uptime-status/domain";
+import type { SiteConfig } from "@tilde/domain";
 
 /** Minimal valid SiteConfig with one https source bound to one component. */
 export function testSite(): SiteConfig {

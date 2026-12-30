@@ -1,0 +1,81 @@
+name: Container
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  image:
+    name: Image (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: docker build --tag "$IMAGE:${{ github.sha }}-${{ matrix.arch }}" .
+
+      - name: Start it the way a new user does
+        run: scripts/verify-container.sh "$IMAGE:${{ github.sha }}-${{ matrix.arch }}"
+
+      - name: Save the tested image
+        if: github.ref_type == 'tag'
+        run: docker save "$IMAGE:${{ github.sha }}-${{ matrix.arch }}" | gzip > image-${{ matrix.arch }}.tar.gz
+
+      - name: Hand it to the release
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: image-${{ matrix.arch }}
+          path: image-${{ matrix.arch }}.tar.gz
+          retention-days: 1
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    env:
+      TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - name: Fetch both tested images
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          merge-multiple: true
+
+      - name: Publish one image for both processors
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for arch in amd64 arm64; do
+            docker load --input "image-$arch.tar.gz"
+            docker push "$IMAGE:$GITHUB_SHA-$arch"
+          done
+          docker buildx imagetools create --tag "$IMAGE:latest" --tag "$IMAGE:$VERSION" "$IMAGE:$GITHUB_SHA-amd64" "$IMAGE:$GITHUB_SHA-arm64"

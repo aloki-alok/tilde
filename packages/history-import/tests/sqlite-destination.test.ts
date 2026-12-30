@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { createHistoryImportBundle } from "@uptime-status/domain";
-import { MonitorStore } from "@uptime-status/monitor";
+import { createHistoryImportBundle } from "@tilde/domain";
+import { MonitorStore } from "@tilde/monitor";
 import {
   applyHistoryImport,
   previewHistoryImport,

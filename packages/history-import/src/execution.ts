@@ -10,7 +10,7 @@ import {
   validateHistoryImportPlan,
   validateHistoryImportRollbackReceipt,
   validateHistoryImportVerifyReceipt,
-} from "@uptime-status/domain";
+} from "@tilde/domain";
 import type { ExistingHistoryRecord } from "./preview";
 
 export type AppliedHistoryImportState = {

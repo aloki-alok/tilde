@@ -1,8 +1,8 @@
 // The three units of work the app wires onto timers. Each is a plain async function with
 // injected deps, so tests can call it directly without touching a scheduler or a real clock.
-import type { SiteConfig } from "@uptime-status/domain";
-import { check, type MonitorStore } from "@uptime-status/monitor";
-import { buildSnapshotFromStore } from "@uptime-status/snapshot";
+import type { SiteConfig } from "@tilde/domain";
+import { check, type MonitorStore } from "@tilde/monitor";
+import { buildSnapshotFromStore } from "@tilde/snapshot";
 import { CuratedStore } from "./curated";
 import type { PublishSink } from "./sink";
 import type { MonitorTarget } from "./targets";
@@ -73,7 +73,7 @@ export function createPublisher(deps: PublisherDeps) {
   return async function publish() {
     let body: string;
     try {
-      const curated = new CuratedStore(deps.store.db, deps.site).all();
+      const curated = new CuratedStore(deps.store.db, deps.site).published();
       const snapshot = buildSnapshot({
         store: deps.store,
         site: deps.site,

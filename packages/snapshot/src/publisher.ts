@@ -4,7 +4,7 @@ import {
   type StatusSnapshot,
   type StatusState,
   validateStatusSnapshot,
-} from "@uptime-status/domain/snapshot";
+} from "@tilde/domain/snapshot";
 
 const DAY_MS = 86_400_000;
 // One definition of the public window, shared with the contract and the retention floor guard.

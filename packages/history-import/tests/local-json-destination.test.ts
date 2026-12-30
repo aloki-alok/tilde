@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createHistoryImportBundle } from "@uptime-status/domain";
+import { createHistoryImportBundle } from "@tilde/domain";
 import {
   applyHistoryImport,
   LocalJsonHistoryDestination,
@@ -20,7 +20,7 @@ afterEach(async () => {
 });
 
 async function setup() {
-  const directory = await mkdtemp(join(tmpdir(), "uptime-status-history-destination-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-history-destination-"));
   directories.push(directory);
   const destination = await LocalJsonHistoryDestination.open(directory);
   const bundle = createHistoryImportBundle({

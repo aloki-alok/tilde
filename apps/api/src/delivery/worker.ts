@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { Incident, Maintenance, SiteConfig } from "@uptime-status/domain";
-import { renderStatusMail } from "@uptime-status/email";
-import { UPDATE_LABELS } from "@uptime-status/look";
+import type { Incident, Maintenance, SiteConfig } from "@tilde/domain";
+import { renderStatusMail } from "@tilde/email";
+import { UPDATE_LABELS } from "@tilde/look";
 import type { SubscriptionService } from "../subscriptions/service";
 import type { SqliteSubscriptionRepository } from "../subscriptions/sqlite-repository";
 import type { MailSender } from "./ses";
@@ -30,11 +30,7 @@ function noticeMailEvent(delivery: ClaimedDelivery, site: SiteConfig) {
   const names = new Map(
     site.components.map((component) => [component.componentId, component.name]),
   );
-  const affectedServices = notice.affectedComponents.map((slug) => {
-    const name = names.get(slug);
-    if (!name) throw new Error("Notification intent names an unknown component");
-    return name;
-  });
+  const affectedServices = notice.affectedComponents.map((slug) => names.get(slug) ?? slug);
   const updates = notice.updates.map((item) => ({
     label: UPDATE_LABELS[item.state],
     message: item.message,

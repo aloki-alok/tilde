@@ -2,7 +2,7 @@ import type { Database } from "bun:sqlite";
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateHistoryImportBundle } from "@uptime-status/domain";
+import { validateHistoryImportBundle } from "@tilde/domain";
 import {
   applyHistoryImport,
   type ExistingHistoryRecord,
@@ -13,7 +13,7 @@ import {
   SqliteHistoryDestination,
   UptimeKumaSqliteExtractor,
   verifyAppliedHistoryImport,
-} from "@uptime-status/history-import";
+} from "@tilde/history-import";
 import { formatIssues, validateSiteFile } from "./commands";
 
 export type HistoryInspectOptions = {

@@ -1,6 +1,3 @@
-// Probes a single HTTP target and reports up/down using the DOWN=0 convention
-// shared with @uptime-status/uptime-math. Never throws: failure is a return value.
-
 export type CheckTarget = {
   url: string;
   timeoutMs?: number;

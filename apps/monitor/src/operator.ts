@@ -1,11 +1,6 @@
 import { createInterface } from "node:readline/promises";
-import {
-  type Incident,
-  type Maintenance,
-  type SiteConfig,
-  siteConfigIssues,
-} from "@uptime-status/domain";
-import { MonitorStore } from "@uptime-status/monitor";
+import { type Incident, type Maintenance, type SiteConfig, siteConfigIssues } from "@tilde/domain";
+import { MonitorStore } from "@tilde/monitor";
 import { type CuratedEvent, type CuratedKind, CuratedStore } from "./curated";
 
 const HELP = `Usage: status <kind> <action> [slug]
@@ -85,6 +80,7 @@ async function components(questions: Questions, site: SiteConfig, current?: stri
   for (;;) {
     const defaultNumbers = current
       ?.map((slug) => site.components.findIndex((item) => item.componentId === slug) + 1)
+      .filter((number) => number > 0)
       .join(",");
     const answer =
       (
@@ -138,7 +134,9 @@ function preview(
   console.log("\nPUBLIC NOTICE PREVIEW");
   console.log("=".repeat(48));
   console.log(event.title);
-  console.log(`Services: ${event.affectedComponents.map((slug) => names.get(slug)).join(", ")}`);
+  console.log(
+    `Services: ${event.affectedComponents.map((slug) => names.get(slug) ?? slug).join(", ")}`,
+  );
   if (kind === "incident") {
     const incident = event as Incident;
     console.log(`Status: ${incident.state.replaceAll("_", " ")}`);

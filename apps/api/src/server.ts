@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { readFile } from "node:fs/promises";
-import { type SiteConfig, siteConfigIssues } from "@uptime-status/domain";
+import { type SiteConfig, siteConfigIssues } from "@tilde/domain";
 import { createApp } from "./app";
 import { SesFeedbackConsumer } from "./delivery/feedback";
 import { SesMailSender } from "./delivery/ses";
@@ -124,9 +124,9 @@ async function consumeFeedback() {
 
 const port = Number(Bun.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT is invalid");
-app.listen({ hostname: "0.0.0.0", port });
+app.listen({ hostname: Bun.env.HOST ?? "0.0.0.0", port });
 setInterval(deliver, 15_000);
 setInterval(consumeFeedback, 30_000);
 void deliver();
 void consumeFeedback();
-console.log(JSON.stringify({ event: "server.started", port, service: "uptime-status-api" }));
+console.log(JSON.stringify({ event: "server.started", port, service: "tilde-api" }));

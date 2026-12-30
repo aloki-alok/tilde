@@ -1,23 +1,19 @@
 {
-  "name": "@uptime-status/snapshot",
+  "name": "@tilde/snapshot",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./publisher": "./src/publisher.ts",
-    "./uptime-kuma": "./src/uptime-kuma-publisher.ts"
+    "./publisher": "./src/publisher.ts"
   },
   "scripts": {
-    "build:lambda": "bun build src/aws-handler.ts --target=node --outfile=dist/index.mjs",
     "test": "bun test",
     "typecheck": "bunx tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1128.0",
-    "@aws-sdk/client-secrets-manager": "^3.1128.0",
-    "@uptime-status/domain": "workspace:*",
-    "@uptime-status/monitor": "workspace:*",
-    "@uptime-status/uptime-math": "workspace:*"
+    "@tilde/domain": "workspace:*",
+    "@tilde/monitor": "workspace:*",
+    "@tilde/uptime-math": "workspace:*"
   }
 }

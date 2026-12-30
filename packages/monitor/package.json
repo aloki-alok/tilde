@@ -1,5 +1,5 @@
 {
-  "name": "@uptime-status/monitor",
+  "name": "@tilde/monitor",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,6 +7,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@uptime-status/uptime-math": "workspace:*"
+    "@tilde/uptime-math": "workspace:*"
   }
 }

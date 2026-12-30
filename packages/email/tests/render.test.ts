@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { SiteConfig } from "@uptime-status/domain";
+import type { SiteConfig } from "@tilde/domain";
 import example from "../../../examples/status.config.json";
 import { renderStatusMail } from "../src/render";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@uptime-status/look",
+  "name": "@tilde/look",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -11,6 +11,6 @@
     "typecheck": "bunx tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@uptime-status/domain": "workspace:*"
+    "@tilde/domain": "workspace:*"
   }
 }

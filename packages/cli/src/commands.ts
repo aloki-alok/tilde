@@ -1,6 +1,6 @@
 import { cpSync, existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
-import type { SiteConfig } from "@uptime-status/domain";
+import type { SiteConfig } from "@tilde/domain";
 import { parseAndValidateSite, type ValidationIssue, type ValidationResult } from "./validation";
 
 const packageRoot = resolve(import.meta.dir, "..");
@@ -31,6 +31,13 @@ export function initSite(destination: string) {
     force: false,
   });
   return target;
+}
+
+export function fillSiteFolder(folder: string) {
+  const target = resolve(folder);
+  if (existsSync(resolve(target, "status.config.json"))) return false;
+  cpSync(templateRoot, target, { recursive: true, errorOnExist: false, force: false });
+  return true;
 }
 
 export function validateSiteFile(path: string): ValidationResult {
@@ -79,17 +86,6 @@ function environmentSecretEntries(config: SiteConfig): Array<[string, string]> {
       secrets.push([`monitoring.sources.${index}.connection`, source.connection.reference]);
     }
   });
-  if (
-    config.subscriptions.enabled &&
-    (config.subscriptions.delivery.provider === "smtp" ||
-      config.subscriptions.delivery.provider === "resend") &&
-    config.subscriptions.delivery.connection.provider === "environment"
-  ) {
-    secrets.push([
-      "subscriptions.delivery.connection",
-      config.subscriptions.delivery.connection.reference,
-    ]);
-  }
   return secrets;
 }
 

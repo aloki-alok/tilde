@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import type { Incident, Maintenance } from "@uptime-status/domain";
+import type { Incident, Maintenance } from "@tilde/domain";
 
 type NoticeKind = "incident" | "maintenance";
 type Notice = Incident | Maintenance;

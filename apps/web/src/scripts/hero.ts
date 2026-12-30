@@ -7,7 +7,7 @@ import {
   type Wave,
   waveAt,
   waveCharacter,
-} from "@uptime-status/look";
+} from "@tilde/look";
 
 const FONT = '"JetBrains Mono", ui-monospace, Menlo, monospace';
 const DISPLAY = '"Helvetica Neue", Helvetica, Arial, sans-serif';

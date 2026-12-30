@@ -7,14 +7,11 @@
   "locale": "en",
   "timeZone": "UTC",
   "domains": {
-    "primary": "status.example.test"
+    "primary": "status.example.com"
   },
   "brand": {
-    "homeUrl": "https://example.test",
-    "logoLightPath": "./assets/logo-light.svg",
+    "homeUrl": "https://example.com",
     "logoDarkPath": "./assets/logo-dark.svg",
-    "iconLightPath": "./assets/icon-light.svg",
-    "iconDarkPath": "./assets/icon-dark.svg",
     "faviconPath": "./assets/favicon.svg",
     "logoAlt": "My service"
   },
@@ -42,7 +39,7 @@
       {
         "sourceId": "website",
         "adapter": "https",
-        "url": "https://example.test"
+        "url": "https://example.com"
       }
     ]
   },

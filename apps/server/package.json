@@ -1,0 +1,17 @@
+{
+  "name": "@tilde/server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "bun src/index.ts",
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tilde/cli": "workspace:*",
+    "@tilde/domain": "workspace:*",
+    "@tilde/monitor": "workspace:*",
+    "@tilde/monitor-app": "workspace:*"
+  }
+}

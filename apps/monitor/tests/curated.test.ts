@@ -1,8 +1,8 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { type Incident, type Maintenance, validateStatusSnapshot } from "@uptime-status/domain";
-import { MonitorStore } from "@uptime-status/monitor";
-import { buildSnapshotFromStore } from "@uptime-status/snapshot";
+import { type Incident, type Maintenance, validateStatusSnapshot } from "@tilde/domain";
+import { MonitorStore } from "@tilde/monitor";
+import { buildSnapshotFromStore } from "@tilde/snapshot";
 import { CuratedStore } from "../src/curated";
 import { testSite } from "./fixtures";
 
@@ -195,5 +195,52 @@ describe("curated notices", () => {
     expect(ended.scheduledMaintenance).toHaveLength(0);
     expect((ended.recentEvents[0] as Maintenance).state).toBe("completed");
     expect(validateStatusSnapshot(ended)).toBe(true);
+  });
+
+  test("removing a service hides it from past notices instead of stopping the page", () => {
+    const [first] = site.components;
+    const second = { ...first, componentId: "old-search", monitorRef: "monitor-2" };
+    const before = { ...site, components: [first, second] };
+    const database = new Database(":memory:");
+    const old = new CuratedStore(database, before);
+    old.save(
+      "incident",
+      { ...incident, slug: "only-old", affectedComponents: ["old-search"] },
+      null,
+      "a",
+      "open",
+    );
+    old.save(
+      "incident",
+      { ...incident, slug: "both", affectedComponents: [component, "old-search"] },
+      null,
+      "a",
+      "open",
+    );
+
+    const store = new CuratedStore(database, site);
+    const now = store.published().incidents;
+    expect(now.map((event) => [event.slug, event.affectedComponents])).toEqual([
+      ["both", [component]],
+    ]);
+
+    const hidden = store.get("incident", "only-old") as Incident;
+    expect(store.all().incidents).toHaveLength(2);
+    const resolvedAt = "2026-09-12T10:00:00.000Z";
+    const update = {
+      id: "fixed",
+      state: "resolved" as const,
+      message: "Fixed.",
+      publishedAt: resolvedAt,
+    };
+    const resolved: Incident = {
+      ...hidden,
+      revision: 2,
+      state: "resolved",
+      resolvedAt,
+      updates: [...hidden.updates, update],
+    };
+    store.save("incident", resolved, 1, "a", "resolve");
+    expect(store.get("incident", "only-old")?.affectedComponents).toEqual(["old-search"]);
   });
 });

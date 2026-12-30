@@ -1,4 +1,4 @@
-# uptime-status
+# Tilde
 
 An open source status page you host yourself. It draws your status in text characters, and the whole page changes with it.
 
@@ -14,18 +14,15 @@ You can tell what is going on from across the room. A healthy page has a big slo
 
 [See every situation, the emails and the phone view](docs/visual-review.md)
 
-## Try it
-
-You need [Bun](https://bun.sh) 1.3.14.
+## Start it
 
 ```sh
-git clone https://github.com/aloki-alok/uptime-status
-cd uptime-status
-bun install --frozen-lockfile
-bun run dev
+mkdir -p my-status && docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/tilde
 ```
 
-Open `http://localhost:4321/v/outage/`, then swap `outage` for `operational`, `planned`, `maintenance`, `degraded` or `delayed`.
+Open `http://localhost:8080`. That is the whole install: it checks your services, keeps their history and serves the page, on Intel and ARM servers.
+
+It writes a starter site to `my-status`. Change the names, addresses, logo and colors there, then run `docker restart status`. You never touch the code.
 
 ## What visitors get
 
@@ -38,32 +35,21 @@ Open `http://localhost:4321/v/outage/`, then swap `outage` for `operational`, `p
 
 ## Make it yours
 
-Everything lives in one JSON file: name, logo, services, links, words and five colors. You don't edit the code.
-
-```sh
-bun run status init ./my-status
-bun run status validate ./my-status/status.config.json
-```
-
-Give a service an icon with up to three characters:
+Everything is in `my-status/status.config.json`: name, logo, services, links, words and five colors.
 
 ```json
 { "componentId": "api", "name": "API", "group": "Platform", "icon": "{ }" }
 ```
 
-Set your five colors, and the page and the emails work out every other shade and keep the text readable. The [configuration guide](docs/self-hosting/configuration.md) lists every setting.
+An icon is up to three characters. Set your five colors, and the page and the emails work out every other shade and keep the text readable. The [configuration guide](docs/self-hosting/configuration.md) lists every setting.
 
-## Put it live
+When something breaks, post it from the server. The page shows it within a minute:
 
-| Part | What it does | Runs on |
-| --- | --- | --- |
-| Page | Static files | Any static host |
-| Monitor | Checks your services and publishes `current.json` | A small server, with Docker |
-| Email updates | Sign-ups and delivery | The monitor's server with Amazon SES. A Cloudflare Worker with Resend can take sign-ups, but does not send incident emails yet |
+```sh
+docker exec -it status status incident open
+```
 
-Start with the [self-hosting guide](docs/self-hosting/README.md). It says what is ready and what is still planned. Moving from Uptime Kuma? You can [bring your history](docs/self-hosting/kuma-history-migration.md).
-
-Already running an older version? Read [what to change](docs/self-hosting/upgrading.md).
+Next: [your own address, updates and backups](docs/self-hosting/README.md), [email updates](docs/self-hosting/ses.md), or [your history from Uptime Kuma](docs/self-hosting/kuma-history-migration.md).
 
 ## Use it with a coding agent
 
@@ -74,11 +60,28 @@ The repo has skills for Claude Code, Codex and other agents that read `SKILL.md`
 | [`status-site-setup`](skills/status-site-setup/SKILL.md) | "Set up a status page for our API and website" |
 | [`status-incident-write`](skills/status-incident-write/SKILL.md) | "Checkout is failing, write the status update" |
 
-An agent that works inside this repo finds them by itself. The agent drafts an incident, and a person publishes it.
+Add them to your own project. This copies the two skill files, not the whole repo:
+
+```sh
+npx skills add aloki-alok/tilde
+```
+
+The agent drafts an incident, and a person publishes it.
 
 Each status site also serves `/llms.txt` and `/current.json`, so any agent can answer "is their API working?" with one request and no key.
 
 ## Work on it
+
+You need [Bun](https://bun.sh) 1.3.14.
+
+```sh
+git clone https://github.com/aloki-alok/tilde
+cd tilde
+bun install --frozen-lockfile
+bun run dev
+```
+
+Open `http://localhost:4321/v/outage/`, then swap `outage` for `operational`, `planned`, `maintenance`, `degraded` or `delayed`.
 
 ```sh
 bun run check

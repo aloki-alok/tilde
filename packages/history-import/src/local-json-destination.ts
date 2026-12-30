@@ -7,7 +7,7 @@ import {
   type HistoryImportBundle,
   type HistoryImportPlan,
   type HistoryImportVerifyReceipt,
-} from "@uptime-status/domain";
+} from "@tilde/domain";
 import type { AppliedHistoryImportState, HistoryImportDestination } from "./execution";
 import type { ExistingHistoryRecord } from "./preview";
 

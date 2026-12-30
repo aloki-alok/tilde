@@ -16,7 +16,7 @@ import {
 } from "./history";
 import { createProbeSnapshot } from "./snapshot";
 
-export const HELP = `Usage: uptime-status <command> [options]
+export const HELP = `Usage: tilde <command> [options]
 
 Commands:
   init [directory]                     Create a site directory (default: ./status-site)

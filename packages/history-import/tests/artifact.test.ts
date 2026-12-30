@@ -14,7 +14,7 @@ afterEach(async () => {
 });
 
 async function artifact(contents = "offline database fixture") {
-  const directory = await mkdtemp(join(tmpdir(), "uptime-status-history-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-history-"));
   directories.push(directory);
   const path = join(directory, "kuma-backup.sqlite");
   await writeFile(path, contents);

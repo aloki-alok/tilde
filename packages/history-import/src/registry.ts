@@ -1,4 +1,4 @@
-import { type HistoryImportBundle, validateHistoryImportBundle } from "@uptime-status/domain";
+import { type HistoryImportBundle, validateHistoryImportBundle } from "@tilde/domain";
 import {
   assertHistoryExtractionRequest,
   type HistoryExtractionRequest,

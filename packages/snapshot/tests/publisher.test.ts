@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type StatusSnapshot, validateStatusSnapshot } from "@uptime-status/domain";
+import { type StatusSnapshot, validateStatusSnapshot } from "@tilde/domain";
 import { NoLastKnownGoodSnapshotError, type ProbeComponent, publishProbeSnapshot } from "../src";
 
 const component: ProbeComponent = {

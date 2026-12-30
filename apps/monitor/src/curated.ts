@@ -5,7 +5,7 @@ import {
   type SiteConfig,
   validateIncident,
   validateMaintenance,
-} from "@uptime-status/domain";
+} from "@tilde/domain";
 
 export type CuratedKind = "incident" | "maintenance";
 export type CuratedEvent = Incident | Maintenance;
@@ -45,17 +45,29 @@ const SCHEMA = `
   );
 `;
 
-function parseEvent(row: StoredRow, site: SiteConfig): CuratedEvent {
-  const event: unknown = JSON.parse(row.body);
-  const slugs = new Set(site.components.map((component) => component.componentId));
-  const valid =
-    row.kind === "incident"
-      ? validateIncident(event, slugs, (event as Incident).state !== "resolved")
-      : validateMaintenance(event, slugs);
-  if (!valid || (event as CuratedEvent).revision !== row.revision) {
-    throw new Error(`Stored ${row.kind} ${String((event as CuratedEvent)?.slug)} is invalid`);
-  }
-  return event as CuratedEvent;
+function isValid(kind: CuratedKind, event: CuratedEvent, slugs: Set<string>) {
+  return kind === "incident"
+    ? validateIncident(event, slugs, (event as Incident).state !== "resolved")
+    : validateMaintenance(event, slugs);
+}
+
+function parseEvent(row: StoredRow): CuratedEvent {
+  const event = JSON.parse(row.body) as CuratedEvent;
+  if (
+    event.revision !== row.revision ||
+    !isValid(row.kind, event, new Set(event.affectedComponents))
+  )
+    throw new Error(`Stored ${row.kind} ${event.slug} is invalid`);
+  return event;
+}
+
+function withCurrentServices<Event extends CuratedEvent>(events: Event[], slugs: Set<string>) {
+  return events
+    .map((event) => ({
+      ...event,
+      affectedComponents: event.affectedComponents.filter((slug) => slugs.has(slug)),
+    }))
+    .filter((event) => event.affectedComponents.length > 0);
 }
 
 export class CuratedStore {
@@ -71,14 +83,14 @@ export class CuratedStore {
     const row = this.db
       .query("SELECT kind, body, revision FROM curated_events WHERE kind = ? AND slug = ?")
       .get(kind, slug) as StoredRow | null;
-    return row ? parseEvent(row, this.site) : null;
+    return row ? parseEvent(row) : null;
   }
 
   all(): { incidents: Incident[]; maintenances: Maintenance[] } {
     const rows = this.db
       .query("SELECT kind, body, revision FROM curated_events ORDER BY updated_at DESC")
       .all() as StoredRow[];
-    const events = rows.map((row) => ({ kind: row.kind, event: parseEvent(row, this.site) }));
+    const events = rows.map((row) => ({ kind: row.kind, event: parseEvent(row) }));
     return {
       incidents: events
         .filter((item) => item.kind === "incident")
@@ -89,6 +101,19 @@ export class CuratedStore {
     };
   }
 
+  published(): { incidents: Incident[]; maintenances: Maintenance[] } {
+    const slugs = this.currentServices();
+    const { incidents, maintenances } = this.all();
+    return {
+      incidents: withCurrentServices(incidents, slugs),
+      maintenances: withCurrentServices(maintenances, slugs),
+    };
+  }
+
+  private currentServices() {
+    return new Set(this.site.components.map((component) => component.componentId));
+  }
+
   save(
     kind: CuratedKind,
     next: CuratedEvent,
@@ -97,12 +122,9 @@ export class CuratedStore {
     action: string,
     notifySubscribers = false,
   ) {
-    const slugs = new Set(this.site.components.map((component) => component.componentId));
-    const valid =
-      kind === "incident"
-        ? validateIncident(next, slugs, (next as Incident).state !== "resolved")
-        : validateMaintenance(next, slugs);
-    if (!valid) throw new Error("The public notice is invalid; nothing was published");
+    const alreadyNamed = this.get(kind, next.slug)?.affectedComponents ?? [];
+    if (!isValid(kind, next, new Set([...this.currentServices(), ...alreadyNamed])))
+      throw new Error("The public notice is invalid; nothing was published");
     if (next.revision !== (expectedRevision ?? 0) + 1) {
       throw new Error("Revision mismatch; nothing was published");
     }

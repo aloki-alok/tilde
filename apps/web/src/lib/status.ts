@@ -1,6 +1,6 @@
-import type { StatusSnapshot } from "@uptime-status/domain";
-import { deriveOverallStatus } from "@uptime-status/domain/truth";
-import { type LookName, lookFor } from "@uptime-status/look";
+import type { StatusSnapshot } from "@tilde/domain";
+import { deriveOverallStatus } from "@tilde/domain/truth";
+import { type LookName, lookFor } from "@tilde/look";
 import type { SiteView } from "./view";
 
 const FUTURE_SKEW_MS = 60_000;

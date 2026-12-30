@@ -1,14 +1,8 @@
 {
-  "name": "@uptime-status/api",
+  "name": "@tilde/api",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "exports": {
-    "./app": "./src/app.ts",
-    "./subscriptions/repository": "./src/subscriptions/repository.ts",
-    "./subscriptions/service": "./src/subscriptions/service.ts",
-    "./subscriptions/tokens": "./src/subscriptions/tokens.ts"
-  },
   "scripts": {
     "dev": "bun --watch src/server.ts",
     "start": "bun src/server.ts"
@@ -16,9 +10,9 @@
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1131.0",
     "@aws-sdk/client-sqs": "^3.1131.0",
-    "@uptime-status/domain": "workspace:*",
-    "@uptime-status/email": "workspace:*",
-    "@uptime-status/look": "workspace:*",
+    "@tilde/domain": "workspace:*",
+    "@tilde/email": "workspace:*",
+    "@tilde/look": "workspace:*",
     "elysia": "1.4.30"
   }
 }

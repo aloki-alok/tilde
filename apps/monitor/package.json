@@ -1,16 +1,20 @@
 {
-  "name": "@uptime-status/monitor-app",
+  "name": "@tilde/monitor-app",
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "exports": {
+    "./app": "./src/app.ts",
+    "./sink": "./src/sink.ts"
+  },
   "scripts": {
     "start": "bun src/index.ts",
     "test": "bun test",
     "typecheck": "bunx tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@uptime-status/domain": "workspace:*",
-    "@uptime-status/monitor": "workspace:*",
-    "@uptime-status/snapshot": "workspace:*"
+    "@tilde/domain": "workspace:*",
+    "@tilde/monitor": "workspace:*",
+    "@tilde/snapshot": "workspace:*"
   }
 }

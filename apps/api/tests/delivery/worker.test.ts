@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
-import type { Incident, SiteConfig } from "@uptime-status/domain";
-import type { RenderedMail } from "@uptime-status/email";
+import type { Incident, SiteConfig } from "@tilde/domain";
+import type { RenderedMail } from "@tilde/email";
 import { CuratedStore } from "../../../monitor/src/curated";
 import { testSite } from "../../../monitor/tests/fixtures";
 import { SqliteNotificationRepository } from "../../src/delivery/sqlite-notifications";
@@ -53,7 +53,11 @@ test("confirmed subscribers receive only explicitly flagged notice revisions", a
     sender,
     () => new Date("2026-09-14T09:00:10.000Z"),
   );
-  const curated = new CuratedStore(db, site);
+  const removedService = { ...site.components[0], componentId: "old-search", monitorRef: "old" };
+  const curated = new CuratedStore(db, {
+    ...site,
+    components: [...site.components, removedService],
+  });
   await service.requestSubscription("person@example.com");
   const token = subscribers.pendingConfirmations(1)[0].token;
   expect(await worker.runOnce()).toEqual({ confirmationsSent: 1, notificationsSent: 0 });
@@ -66,7 +70,7 @@ test("confirmed subscribers receive only explicitly flagged notice revisions", a
     title: "API outage",
     state: "investigating",
     impact: "major_outage",
-    affectedComponents: [site.components[0].componentId],
+    affectedComponents: [site.components[0].componentId, "old-search"],
     startedAt: "2026-09-14T09:00:00.000Z",
     updates: [
       {
@@ -99,7 +103,7 @@ test("confirmed subscribers receive only explicitly flagged notice revisions", a
   curated.save("incident", resolved, 1, "test", "resolve", true);
   expect((await worker.runOnce()).notificationsSent).toBe(1);
   expect(mail[1].subject).toContain("API outage");
-  expect(mail[1].text).toContain("Affected services: Public API");
+  expect(mail[1].text).toContain("Affected services: Public API, old-search");
   expect(mail[1].text).toContain(
     "Unsubscribe: https://status.example.com/api/v1/subscriptions/unsubscribe",
   );

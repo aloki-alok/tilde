@@ -98,11 +98,10 @@
     "doubleOptIn": true,
     "notificationFanoutEnabled": false,
     "delivery": {
-      "provider": "smtp",
-      "connection": {
-        "provider": "environment",
-        "reference": "SMTP_URL"
-      },
+      "provider": "ses",
+      "region": "us-east-1",
+      "contactListName": "status-updates",
+      "topicName": "incidents",
       "senderName": "Example Service status",
       "senderEmail": "status@example.com"
     },

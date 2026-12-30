@@ -1,6 +1,6 @@
-import { type SiteConfig, validateSiteConfig } from "@uptime-status/domain/site";
-import { normalizeEmail } from "@uptime-status/domain/subscription";
-import { duration, type LookName, lookFor, pagePalette } from "@uptime-status/look";
+import { type SiteConfig, validateSiteConfig } from "@tilde/domain/site";
+import { normalizeEmail } from "@tilde/domain/subscription";
+import { duration, type LookName, lookFor, pagePalette } from "@tilde/look";
 import { type MailWord, mailArt } from "./art";
 
 const ISO_TIMESTAMP =

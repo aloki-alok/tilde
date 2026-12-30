@@ -12,9 +12,9 @@ import {
   type StatusSnapshot,
   type StatusState,
   validateStatusSnapshot,
-} from "@uptime-status/domain";
-import { type MonitorStore, ROLLUP_VERSION } from "@uptime-status/monitor";
-import { DOWN, SUSTAINED_DOWN_SECONDS } from "@uptime-status/uptime-math";
+} from "@tilde/domain";
+import { type MonitorStore, ROLLUP_VERSION } from "@tilde/monitor";
+import { DOWN, SUSTAINED_DOWN_SECONDS } from "@tilde/uptime-math";
 
 const DAY_MS = 86_400_000;
 const HISTORY_DAYS = PUBLIC_HISTORY_WINDOW_DAYS;

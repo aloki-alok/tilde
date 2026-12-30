@@ -4,8 +4,8 @@ import {
   createHistoryImportBundle,
   type HistoryImportBundle,
   type HistoryImportBundleContent,
-} from "@uptime-status/domain";
-import { confirmedDownIntervals, rollUpDay, type UptimeCheckRow } from "@uptime-status/uptime-math";
+} from "@tilde/domain";
+import { confirmedDownIntervals, rollUpDay, type UptimeCheckRow } from "@tilde/uptime-math";
 import type { HistoryExtractor } from "../registry";
 import type { HistoryExtractionRequest, HistoryMapping } from "../request";
 

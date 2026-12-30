@@ -12,10 +12,7 @@ const build = Bun.spawn(["bunx", "astro", "build"], {
 const exitCode = await build.exited;
 if (exitCode !== 0) process.exit(exitCode);
 
-const isReadByWorker =
-  site.subscriptions.enabled && site.subscriptions.delivery.provider === "resend";
 if (site.deploymentMode === "production") {
-  const privateOutput = isReadByWorker ? ["v"] : ["v", "runtime"];
-  for (const folder of privateOutput)
+  for (const folder of ["v", "runtime"])
     rmSync(resolve(webRoot, "dist", folder), { recursive: true, force: true });
 }
