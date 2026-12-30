@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "bun src/build.ts",

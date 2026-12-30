@@ -17,7 +17,7 @@ const POINTER_REACH = 150;
 
 class Hero {
   private readonly still = matchMedia("(prefers-reduced-motion: reduce)");
-  private readonly styles = getComputedStyle(document.documentElement);
+  private readonly styles: CSSStyleDeclaration;
   private look: LookName = "operational";
   private wave: Wave = { ...WAVES.operational };
   private width = 0;
@@ -37,6 +37,7 @@ class Hero {
     private readonly canvas: HTMLCanvasElement,
     private readonly context: CanvasRenderingContext2D,
   ) {
+    this.styles = getComputedStyle(canvas);
     const area = canvas.parentElement ?? canvas;
     area.addEventListener("pointermove", (event) => {
       const box = canvas.getBoundingClientRect();
