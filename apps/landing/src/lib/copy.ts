@@ -13,12 +13,12 @@ export const questions = [
   {
     question: "What do I need to run it?",
     answer:
-      "Any static host for the page, and a small server with Docker for the monitor. The page is plain files, so it stays up when your own servers don't. Put it on a different provider from your product.",
+      "A small Linux server with Docker, Intel or ARM. One container does the checks and serves the page. Put it on a different provider from your product, so the page stays up when your own servers don't.",
   },
   {
     question: "Can I move from Uptime Kuma?",
     answer:
-      "Yes, from Uptime Kuma 2.2.0 on SQLite. Import a backup before you start the monitor, and your daily history comes with you, so the page doesn't start empty.",
+      "Yes, from Uptime Kuma 2.2.0 on SQLite. Import a backup before the first start, and your daily history comes with you, so the page doesn't start empty.",
   },
   {
     question: "Can visitors get updates by email?",
@@ -26,7 +26,7 @@ export const questions = [
       "Yes, through Amazon SES. They confirm their address first, and every update has an unsubscribe link. You choose for each update whether it goes out by email.",
   },
   {
-    question: "What happens when the monitor stops?",
+    question: "What happens when the checks stop?",
     answer:
       "The page turns grey and says the data is late. It does not keep showing green on old checks.",
   },
@@ -54,8 +54,8 @@ Type PUBLISH to make this public,
 or press Enter to cancel: PUBLISH`;
 
 export const QUICK_START = [
-  `git clone ${REPOSITORY}`,
-  "cd uptime-status",
-  "bun install --frozen-lockfile",
-  "bun run dev",
+  "docker run -d --name status -p 8080:8080 \\",
+  "  --restart unless-stopped \\",
+  "  -v ./my-status:/status \\",
+  "  ghcr.io/aloki-alok/uptime-status",
 ].join("\n");

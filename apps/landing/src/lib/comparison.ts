@@ -6,7 +6,7 @@ export const comparison = [
   {
     name: "uptime-status",
     source: REPOSITORY,
-    page: "Plain files on any static host",
+    page: "One container on your server",
     email: "Yes",
     license: "AGPL-3.0",
   },

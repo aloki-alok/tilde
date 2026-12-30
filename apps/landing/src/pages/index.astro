@@ -83,7 +83,7 @@ const structuredData = {
     <Step look="maintenance" note="Next" title="Let your coding agent set it up">
       <p>The repo comes with skills for Claude Code, Codex and other agents. The agent drafts an incident, and a person publishes it.</p>
       <ul class="prompts">{prompts.map((prompt) => <li>{prompt}</li>)}</ul>
-      <p>Prefer to do it by hand? This starts the example page on your computer. You need <a href="https://bun.sh">Bun</a>.</p>
+      <p>Prefer to do it by hand? One command starts your page at <code>localhost:8080</code>. You need <a href="https://docs.docker.com/get-started/get-docker/">Docker</a>.</p>
       <pre tabindex="0"><code set:text={QUICK_START} /></pre>
       <p>Your status page also answers other people's agents. Each one serves its status at <code>/current.json</code> and explains it at <code>/llms.txt</code>, with no key.</p>
     </Step>
