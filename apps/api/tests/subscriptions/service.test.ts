@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { InMemorySubscriptionRepository } from "../../src/subscriptions/repository";
 import { SubscriptionService } from "../../src/subscriptions/service";
+import { TestSubscriptionStore } from "../subscription-store";
 
 const lookupPepper = "lookup-test-pepper-with-enough-entropy";
 const confirmationPepper = "confirmation-test-pepper-with-enough-entropy";
@@ -9,7 +9,7 @@ const unsubscribePepper = "unsubscribe-test-pepper-with-enough-entropy";
 function harness(start = "2026-09-08T10:00:00.000Z") {
   let now = new Date(start);
   let secret = 1;
-  const repository = new InMemorySubscriptionRepository();
+  const repository = new TestSubscriptionStore();
   const service = new SubscriptionService(repository, {
     siteId: "site-a",
     lookupPepper,

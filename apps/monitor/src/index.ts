@@ -1,6 +1,3 @@
-// Entry point: `bun apps/monitor/src/index.ts`. Reads config from the environment, validates
-// the site config before anything else touches the network or the database, then wires the
-// real store/sink/scheduler via createMonitorApp and keeps the process alive until SIGINT/SIGTERM.
 import { type SiteConfig, siteConfigIssues } from "@tilde/domain";
 import { MonitorStore } from "@tilde/monitor";
 import { createMonitorApp } from "./app";

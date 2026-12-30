@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { buildSite, doctorSite, fillSiteFolder, initSite } from "../src/commands";
+import { doctorSite, fillSiteFolder, initSite } from "../src/commands";
 
 const temporaryDirectories: string[] = [];
 
@@ -58,24 +58,14 @@ describe("first start", () => {
 });
 
 describe("doctor", () => {
-  test("checks Bun, config, assets, and environment secret references", () => {
+  test("checks Bun, config and assets", () => {
     const destination = resolve(temporaryDirectory(), "site");
     initSite(destination);
     const sitePath = resolve(destination, "status.config.json");
-    const config = JSON.parse(readFileSync(sitePath, "utf8"));
-    config.monitoring.sources = [
-      {
-        sourceId: "website",
-        adapter: "uptime-kuma",
-        connection: { provider: "environment", reference: "UPTIME_KUMA_CONNECTION" },
-      },
-    ];
-    writeFileSync(sitePath, JSON.stringify(config));
     const passing = doctorSite({
       sitePath,
       bunVersion: "1.3.14",
       expectedBunVersion: "1.3.14",
-      environment: { UPTIME_KUMA_CONNECTION: "https://monitor.example.test" },
     });
     expect(passing.every((check) => check.ok)).toBe(true);
 
@@ -83,10 +73,8 @@ describe("doctor", () => {
       sitePath,
       bunVersion: "1.3.13",
       expectedBunVersion: "1.3.14",
-      environment: {},
     });
     expect(failing.find((check) => check.name === "Bun version")?.ok).toBe(false);
-    expect(failing.find((check) => check.name.startsWith("Secret "))?.ok).toBe(false);
   });
 
   test("reports a missing referenced asset", () => {
@@ -97,7 +85,6 @@ describe("doctor", () => {
       sitePath: resolve(destination, "status.config.json"),
       bunVersion: "1.3.14",
       expectedBunVersion: "1.3.14",
-      environment: { UPTIME_KUMA_CONNECTION: "set" },
     });
     expect(checks.find((check) => check.name === "Asset brand.faviconPath")?.ok).toBe(false);
   });

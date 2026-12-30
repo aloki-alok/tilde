@@ -1,10 +1,7 @@
 import type { SubscriptionAccepted } from "@tilde/domain/subscription";
 import { normalizeEmail } from "./normalize-email";
-import type {
-  ConfirmationOutboxRecord,
-  SubscriberRecord,
-  SubscriptionRepository,
-} from "./repository";
+import type { ConfirmationOutboxRecord, SubscriberRecord } from "./repository";
+import type { SqliteSubscriptionRepository } from "./sqlite-repository";
 import {
   emailKey,
   issueConfirmationToken,
@@ -45,7 +42,7 @@ export class SubscriptionService {
   private readonly tokenSecret: () => Uint8Array | undefined;
 
   constructor(
-    private readonly repository: SubscriptionRepository,
+    private readonly repository: SqliteSubscriptionRepository,
     private readonly options: ServiceOptions,
   ) {
     if (options.confirmationTtlSeconds <= options.resendCooldownSeconds) {

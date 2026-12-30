@@ -53,7 +53,6 @@ export async function check(
   const succeeded = (result: Awaited<ReturnType<typeof attempt>>) =>
     result.ok && result.httpStatus !== undefined && isAccepted(result.httpStatus, ranges);
 
-  // Runs at least once, plus up to confirmRetries more on failure.
   let last = await attempt(target.url, timeoutMs, fetchImpl);
   for (let retry = 0; retry < confirmRetries && !succeeded(last); retry++) {
     last = await attempt(target.url, timeoutMs, fetchImpl);

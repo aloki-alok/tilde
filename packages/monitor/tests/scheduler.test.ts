@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createScheduler } from "../src/scheduler";
 
-// Manual fake clock: setTimeoutImpl/clearTimeoutImpl record {at, fn} and advance()
-// fires everything due, in time order, including timers scheduled by those fires.
-// No real sleeping anywhere in this file.
 function createFakeTimers() {
   let time = 0;
   let nextId = 1;
@@ -17,9 +14,6 @@ function createFakeTimers() {
   function clearTimeoutImpl(handle: unknown) {
     timers.delete(handle as number);
   }
-  // Each firing yields to the microtask queue before the next, mirroring how real
-  // setTimeout callbacks run as separate event-loop turns (so onCheck's in-flight
-  // bookkeeping, chained via .then/.catch/.finally, settles between ticks).
   async function advance(ms: number) {
     const target = time + ms;
     for (;;) {
@@ -42,7 +36,6 @@ function createFakeTimers() {
   return { setTimeoutImpl, clearTimeoutImpl, advance };
 }
 
-// Drains the .then/.catch/.finally microtask chain queued by the scheduler's fire().
 async function flush() {
   await Promise.resolve();
   await Promise.resolve();
@@ -68,8 +61,8 @@ describe("createScheduler", () => {
     scheduler.start();
     await fakeTimers.advance(45_000);
 
-    expect(calls.filter((id) => id === "a")).toHaveLength(5); // t=0,10,20,30,40s
-    expect(calls.filter((id) => id === "b")).toHaveLength(2); // jittered to t=10,30s
+    expect(calls.filter((id) => id === "a")).toHaveLength(5);
+    expect(calls.filter((id) => id === "b")).toHaveLength(2);
   });
 
   test("skips a tick while a check is in flight", async () => {
@@ -88,16 +81,16 @@ describe("createScheduler", () => {
     });
 
     scheduler.start();
-    await fakeTimers.advance(0); // first fire, t=0
+    await fakeTimers.advance(0);
     expect(calls).toHaveLength(1);
 
-    await fakeTimers.advance(10_000); // t=10s: still in flight, must be skipped
+    await fakeTimers.advance(10_000);
     expect(calls).toHaveLength(1);
 
     resolvers[0]?.();
     await flush();
 
-    await fakeTimers.advance(10_000); // t=20s: in-flight cleared, fires again
+    await fakeTimers.advance(10_000);
     expect(calls).toHaveLength(2);
   });
 

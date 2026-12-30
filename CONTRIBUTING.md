@@ -17,13 +17,13 @@ CSS is formatted and linted by Biome. The CSS override disables two rules delibe
 
 ## Project boundaries
 
-- `packages/status-contract/src` owns portable schemas, state rules, and validation. It must not know about AWS, databases, Elysia, Astro, or SES.
+- `packages/domain/src` owns portable schemas, state rules, and validation. It must not know about AWS, databases, Elysia, Astro, or SES.
 - `apps` compose domain behavior for a runtime or user interface.
-- Source adapters translate one external system and storage format into a normalized contract. They never write the source database.
+- The Uptime Kuma import reads a backup and never writes to it.
 - Delivery adapters accept the provider-neutral mail model. Templates do not call SES directly.
 - A site repository contains identity, assets, mappings, and environment references. It does not fork reusable platform logic.
 
-Keep dependencies pointed inward. A source adapter may import the status contract. The status contract must never import a source adapter.
+Keep dependencies pointed inward: an app may import a package, and `packages/domain` imports none of the others.
 
 ## Tests
 
@@ -39,11 +39,10 @@ tests/e2e/
 ```
 
 - Put unit and contract tests in the owning workspace's `tests/` directory, mirroring the `src/` path when useful.
-- Put tests that need a database, container, filesystem process boundary, or cloud event envelope under `tests/integration/`.
+- Put tests that need a database, container, filesystem process boundary under `tests/integration/`.
 - Put test-only data under the owning workspace's `tests/fixtures/` directory.
 - Keep `examples/` runnable and understandable. Do not use it as a hidden fixture directory.
 - Keep cross-workspace browser and system tests under the root `tests/e2e/` directory.
-- Include both `src/**/*.ts` and `tests/**/*.ts` in every workspace TypeScript configuration.
 
 Do not add `*.test.ts` or `*.spec.ts` files under `src/`.
 
@@ -58,17 +57,3 @@ The public legend contains exactly four categories:
 
 Say "outage" or "degraded", never "down". Detailed outage severity stays in incident and machine-readable records. Unknown or stale data is a neutral data-quality condition and must not be relabeled as healthy. Do not add more public status tags to make an internal state visible.
 
-## Import adapters
-
-Import adapters are specific to both the source product and the storage format. Use identifiers such as `uptime-kuma-sqlite` and `uptime-kuma-mariadb`, not a generic SQL reader that guesses table meaning.
-
-Every supported adapter needs:
-
-1. Sanitized versioned source fixtures.
-2. Strict table and column allowlists.
-3. UTC and source-timezone tests.
-4. Golden output parity against the source product.
-5. Credential and private-field leakage tests.
-6. Deterministic bundle output and idempotent apply tests.
-
-An open adapter identifier in the bundle is an extension point, not proof that an adapter works.

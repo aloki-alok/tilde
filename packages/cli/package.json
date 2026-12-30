@@ -9,14 +9,7 @@
   "exports": {
     "./commands": "./src/commands.ts"
   },
-  "scripts": {
-    "test": "bun test",
-    "typecheck": "bunx tsc --noEmit -p tsconfig.json"
-  },
   "dependencies": {
-    "@sinclair/typebox": "0.34.52",
-    "@tilde/domain": "workspace:*",
-    "@tilde/history-import": "workspace:*",
-    "@tilde/snapshot": "workspace:*"
+    "@tilde/domain": "workspace:*"
   }
 }

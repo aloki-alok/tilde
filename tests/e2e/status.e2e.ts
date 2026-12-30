@@ -1,5 +1,5 @@
 import { expect, type Page, type Route, test } from "@playwright/test";
-import type { StatusSnapshot } from "../../packages/status-contract/src";
+import type { StatusSnapshot } from "../../packages/domain/src";
 
 async function serve(page: Page, change: (snapshot: StatusSnapshot) => void) {
   const snapshot: StatusSnapshot = await (await page.request.get("/current.json")).json();

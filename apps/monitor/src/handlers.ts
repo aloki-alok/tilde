@@ -1,10 +1,8 @@
-// The three units of work the app wires onto timers. Each is a plain async function with
-// injected deps, so tests can call it directly without touching a scheduler or a real clock.
 import type { SiteConfig } from "@tilde/domain";
 import { check, type MonitorStore } from "@tilde/monitor";
-import { buildSnapshotFromStore } from "@tilde/snapshot";
 import { CuratedStore } from "./curated";
 import type { PublishSink } from "./sink";
+import { buildSnapshotFromStore } from "./snapshot";
 import type { MonitorTarget } from "./targets";
 
 const DAY_SECONDS = 86_400;
@@ -23,7 +21,6 @@ export type CheckHandlerDeps = {
   now?: () => Date;
 };
 
-/** Probes one target and, for every component bound to it, records the check and rolls up today. */
 export function createCheckHandler(deps: CheckHandlerDeps) {
   const fetchImpl = deps.fetchImpl ?? globalThis.fetch;
   const now = deps.now ?? (() => new Date());
@@ -58,14 +55,9 @@ export type PublisherDeps = {
   sink: PublishSink;
   now?: () => Date;
   log?: Logger;
-  /** Overridable only so a test can force a build failure without contriving invalid data. */
   buildSnapshot?: typeof buildSnapshotFromStore;
 };
 
-/**
- * Builds the snapshot and publishes it. A build failure or a sink failure is logged and
- * swallowed: the previous published file is left exactly as it was, and the next tick retries.
- */
 export function createPublisher(deps: PublisherDeps) {
   const log = deps.log ?? defaultLog;
   const buildSnapshot = deps.buildSnapshot ?? buildSnapshotFromStore;
@@ -100,7 +92,6 @@ export type PrunerDeps = {
   log?: Logger;
 };
 
-/** Deletes rollups/checks past retention. Reports the counts prune() computed before deleting. */
 export function createPruner(deps: PrunerDeps) {
   const log = deps.log ?? defaultLog;
   const dailyDays = deps.site.monitoring.retention?.dailyDays ?? 360;

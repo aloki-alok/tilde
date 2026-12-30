@@ -3,7 +3,7 @@ import {
   rollUpDay as computeRollUpDay,
   confirmedDownIntervals,
   type UptimeCheckRow,
-} from "@tilde/uptime-math";
+} from "./uptime-math";
 
 export const ROLLUP_VERSION = 1;
 
@@ -29,12 +29,6 @@ export type DailyRow = {
   import_id: string | null;
 };
 
-/**
- * Raw checks exist only to compute the current day and finalise the previous one after UTC
- * midnight. The page renders 60 minutes of latency and 90 days of rollups, so nothing reads
- * checks older than that. Three days is the functional floor plus a day of slack; a constant
- * rather than config because no deployment has a reason to change it.
- */
 export const CHECK_RETENTION_DAYS = 3;
 
 export type PruneOptions = { dailyDays: number };
@@ -98,7 +92,6 @@ export class MonitorStore {
     );
   }
 
-  /** Rolls up one UTC day from its own check rows and upserts it as origin 'native'. */
   rollUpDay(componentId: string, utcDayStartSeconds: number) {
     const start = utcDayStart(utcDayStartSeconds);
     const end = start + DAY_SECONDS;
@@ -115,7 +108,6 @@ export class MonitorStore {
       response_ms: number | null;
     }[];
 
-    // A single prior row carries the down/up state across the day boundary.
     const priorRow = this.db
       .query(
         `SELECT observed_at, status FROM checks
@@ -129,8 +121,6 @@ export class MonitorStore {
       ...dayRows.map((row) => ({ timestamp: row.observed_at, status: row.status })),
     ];
 
-    // An open down run ends at the newest check: closing it at midnight books the rest of
-    // today as downtime while the failure is still being observed.
     const cutoff = Math.min(end, dayRows.at(-1)?.observed_at ?? end);
     const intervals = confirmedDownIntervals(rowsForIntervals, start, cutoff);
 
@@ -184,27 +174,9 @@ export class MonitorStore {
     const dailyCutoffDate = isoDate(todayStart - dailyDays * DAY_SECONDS);
     const checksCutoffTs = todayStart - CHECK_RETENTION_DAYS * DAY_SECONDS;
 
-    this.db.exec("BEGIN");
-    try {
-      const daily = (
-        this.db.query(`SELECT COUNT(*) AS n FROM daily WHERE date < ?`).get(dailyCutoffDate) as {
-          n: number;
-        }
-      ).n;
-      const checks = (
-        this.db
-          .query(`SELECT COUNT(*) AS n FROM checks WHERE observed_at < ?`)
-          .get(checksCutoffTs) as {
-          n: number;
-        }
-      ).n;
-      this.db.run(`DELETE FROM daily WHERE date < ?`, [dailyCutoffDate]);
-      this.db.run(`DELETE FROM checks WHERE observed_at < ?`, [checksCutoffTs]);
-      this.db.exec("COMMIT");
-      return { daily, checks };
-    } catch (err) {
-      this.db.exec("ROLLBACK");
-      throw err;
-    }
+    return this.db.transaction(() => ({
+      daily: this.db.run("DELETE FROM daily WHERE date < ?", [dailyCutoffDate]).changes,
+      checks: this.db.run("DELETE FROM checks WHERE observed_at < ?", [checksCutoffTs]).changes,
+    }))();
   }
 }

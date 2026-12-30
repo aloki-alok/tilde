@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { CHECK_RETENTION_DAYS, MonitorStore } from "../src/store";
 
 const DAY = 86_400;
-const START = 1_788_220_800; // 2026-09-01T00:00:00Z (UTC day boundary)
+const START = 1_788_220_800;
 
 function newStore() {
   return new MonitorStore(new Database(":memory:"));

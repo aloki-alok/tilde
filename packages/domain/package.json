@@ -1,0 +1,16 @@
+{
+  "name": "@tilde/domain",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./site": "./src/site.ts",
+    "./subscription": "./src/subscription.ts",
+    "./schema": "./src/schema.ts",
+    "./truth": "./src/truth.ts"
+  },
+  "dependencies": {
+    "@sinclair/typebox": "0.34.52"
+  }
+}

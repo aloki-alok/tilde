@@ -2,8 +2,8 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium, devices } from "@playwright/test";
 import siteConfig from "../examples/email-updates.config.json";
+import type { SiteConfig } from "../packages/domain/src";
 import { type MailEvent, renderStatusMail } from "../packages/email/src";
-import type { SiteConfig } from "../packages/status-contract/src";
 
 const root = resolve(import.meta.dir, "..");
 const output = resolve(root, process.argv[2] ?? "docs/assets");

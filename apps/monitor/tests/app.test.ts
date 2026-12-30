@@ -4,7 +4,6 @@ import { MonitorStore } from "@tilde/monitor";
 import { createMonitorApp } from "../src/app";
 import { testSite } from "./fixtures";
 
-// Fake timers that only track handles; nothing ever fires, so this test can't hang.
 function fakeTimers() {
   let nextId = 1;
   const active = new Set<number>();
@@ -34,7 +33,7 @@ describe("createMonitorApp", () => {
     });
 
     app.start();
-    expect(timers.active.size).toBeGreaterThan(0); // one https target + publish loop + prune loop
+    expect(timers.active.size).toBeGreaterThan(0);
 
     app.stop();
     expect(timers.active.size).toBe(0);

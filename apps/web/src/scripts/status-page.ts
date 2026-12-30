@@ -1,6 +1,7 @@
 import type { StatusSnapshot } from "@tilde/domain";
 import type { LookName } from "@tilde/look";
-import { checkedAgo, formatDate, formatTime } from "../lib/format";
+import { formatDate, formatTime } from "@tilde/look";
+import { checkedAgo } from "../lib/format";
 import { chartData, chartLabel, chartLines, chartSamples } from "../lib/latency";
 import { isLiveSnapshot } from "../lib/live-snapshot";
 import { renderNotices, renderPast, renderServices } from "../lib/render";

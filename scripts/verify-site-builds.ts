@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import example from "../examples/status.config.json";
-import { createStatusFixture, type SiteConfig } from "../packages/status-contract/src";
+import { createStatusFixture, type SiteConfig } from "../packages/domain/src";
 
 const root = resolve(import.meta.dir, "..");
 const dist = resolve(root, "apps/web/dist");
@@ -71,8 +71,8 @@ async function verifyProductionKeepsAddressesPrivate() {
     writeFileSync(join(directory, "current.json"), JSON.stringify(createStatusFixture({ site })));
     await build(join(directory, "site.json"), join(directory, "current.json"));
     rejectMarkers(searchableOutput(), [probe, "internal-probe"]);
-    if (manifest().some((path) => /^(?:v|runtime)\//.test(path))) {
-      throw new Error("A production build contains preview or runtime files");
+    if (manifest().some((path) => path.startsWith("v/"))) {
+      throw new Error("A production build contains preview files");
     }
   } finally {
     rmSync(directory, { recursive: true, force: true });

@@ -43,10 +43,9 @@ bun run status validate /absolute/path/status.config.json
 - Each monitoring `sourceId` is unique.
 - `fixture` sources are allowed only in example mode.
 - An `https` source checks one public address. It needs `url`. `timeoutMs`, `intervalSeconds`, `acceptedStatus` and `confirmRetries` are optional. The defaults accept any 200 to 299 answer within 10 seconds and check again once before a failure counts. Redirects are followed.
-- An `uptime-kuma` source is used only to [import history](kuma-history-migration.md). The monitor does not check it.
 - Each component has a unique `componentId`, a public name and group, a valid `sourceId`, a `monitorRef`, and a `showLatency` choice.
 - `icon` is optional: one to three ASCII characters beside the name, such as `{ }`, `>_` or `</>`.
-- `monitorRef` names the monitor inside the source: the monitor ID for Uptime Kuma, or the `componentId` for `https`.
+- `monitorRef` names the check inside the source. For `https`, use the `componentId`.
 - `retention.dailyDays` is optional: how many days of history the monitor keeps. The default is 360, and the lowest value is 90.
 - When you remove a component, incidents and maintenance that touched only that service leave the page too, open ones included. They stay in `status incident list`.
 - A source and monitor reference pair may map to only one public component.

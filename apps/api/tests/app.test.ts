@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { createApp } from "../src/app";
-import { InMemorySubscriptionRepository } from "../src/subscriptions/repository";
 import { SubscriptionService } from "../src/subscriptions/service";
+import { TestSubscriptionStore } from "./subscription-store";
 
 function subscriptionApp(acceptanceEnabled = true) {
-  const repository = new InMemorySubscriptionRepository();
+  const repository = new TestSubscriptionStore();
   const service = new SubscriptionService(repository, {
     siteId: "site-a",
     lookupPepper: "lookup-test-pepper-with-enough-entropy",

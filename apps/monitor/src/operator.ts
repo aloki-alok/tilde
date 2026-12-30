@@ -2,8 +2,9 @@ import { createInterface } from "node:readline/promises";
 import { type Incident, type Maintenance, type SiteConfig, siteConfigIssues } from "@tilde/domain";
 import { MonitorStore } from "@tilde/monitor";
 import { type CuratedEvent, type CuratedKind, CuratedStore } from "./curated";
+import { importKumaHistory, parseKumaServices, undoKumaHistory } from "./kuma-history";
 
-const HELP = `Usage: status <kind> <action> [slug]
+const HELP = `Usage: status <kind> <action> [options]
 
   status incident list
   status incident open [--notify]
@@ -14,16 +15,14 @@ const HELP = `Usage: status <kind> <action> [slug]
   status maintenance update <slug> [--notify]
   status maintenance cancel <slug> [--notify]
   status maintenance complete <slug> [--notify]
+  status history import <kuma backup> <service>=<monitor>...
+  status history undo
 
-Commands with changes ask short questions, show a preview, then require PUBLISH.
+Incident and maintenance changes ask short questions, show a preview, then require PUBLISH.
 Email is sent only when --notify is supplied and notification delivery is enabled.
 Only people with server access can run this command. No text file is needed.`;
 
 type Questions = ReturnType<typeof createInterface>;
-
-function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : String(error);
-}
 
 function timestampAfter(previous: string | undefined) {
   return new Date(Math.max(Date.now(), Date.parse(previous ?? "") + 1 || 0)).toISOString();
@@ -297,12 +296,7 @@ async function changeMaintenance(
   };
 }
 
-export async function runOperator(args: string[]) {
-  if (args.length === 0 || args.includes("--help") || args[0] === "help") {
-    console.log(HELP);
-    return 0;
-  }
-  const { kind, action, slug, notifySubscribers } = parseOperatorArgs(args);
+async function readSite() {
   const sitePath = process.env.STATUS_SITE_CONFIG;
   const databasePath = process.env.STATUS_DATABASE;
   if (!sitePath || !databasePath)
@@ -311,7 +305,41 @@ export async function runOperator(args: string[]) {
   const issues = siteConfigIssues(parsed);
   if (issues.length)
     throw new Error(`Site configuration is invalid: ${issues[0].path}: ${issues[0].message}`);
-  const site = parsed as SiteConfig;
+  return { site: parsed as SiteConfig, databasePath };
+}
+
+async function changeHistory([action, backupPath, ...pairs]: string[]) {
+  const isImport = action === "import" && backupPath !== undefined;
+  const isUndo = action === "undo" && backupPath === undefined;
+  if (!isImport && !isUndo) throw new Error(HELP);
+  const services = isImport ? parseKumaServices(pairs) : [];
+  const { site, databasePath } = await readSite();
+  const { db: database } = new MonitorStore(databasePath);
+  try {
+    database.exec("PRAGMA busy_timeout = 5000");
+    if (isUndo) {
+      console.log(`Removed ${undoKumaHistory(database)} imported days.`);
+      return 0;
+    }
+    const now = Date.now() / 1000;
+    for (const result of importKumaHistory({ database, site, backupPath, services, now })) {
+      const kept = result.kept ? `, kept ${result.kept} the monitor already measured` : "";
+      console.log(`${result.componentId}: ${result.added} days imported${kept}`);
+    }
+    return 0;
+  } finally {
+    database.close();
+  }
+}
+
+export async function runOperator(args: string[]) {
+  if (args.length === 0 || args.includes("--help") || args[0] === "help") {
+    console.log(HELP);
+    return 0;
+  }
+  if (args[0] === "history") return changeHistory(args.slice(1));
+  const { kind, action, slug, notifySubscribers } = parseOperatorArgs(args);
+  const { site, databasePath } = await readSite();
   if (
     notifySubscribers &&
     (!site.subscriptions.enabled || !site.subscriptions.notificationFanoutEnabled)
@@ -399,14 +427,4 @@ export function parseOperatorArgs(args: string[]) {
     throw new Error(HELP);
   }
   return { kind: kind as CuratedKind, action, slug, notifySubscribers };
-}
-
-if (import.meta.main) {
-  runOperator(process.argv.slice(2)).then(
-    (code) => process.exit(code),
-    (error) => {
-      console.error(errorMessage(error));
-      process.exit(1);
-    },
-  );
 }

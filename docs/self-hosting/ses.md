@@ -68,7 +68,6 @@ AWS references: [Subscription management](https://docs.aws.amazon.com/ses/latest
 
 ## Gate 3: feedback and failure handling
 
-- Create the configured contact list and topic.
 - Configure event publishing for delivery, bounce, complaint, rejection, and rendering failure outcomes.
 - Prove hard bounces and complaints suppress later sends.
 - Prove retries are bounded and ambiguous provider acknowledgements do not normally duplicate delivery.
