@@ -1,30 +1,45 @@
 # Tilde
 
-An open source status page you host yourself. It draws your status in text characters, and the whole page changes with it.
+An open source status page you can read from across the room. It checks your services every minute, and the whole page changes when one of them breaks.
 
-![A green status page. Large letters made of text characters say All good, over a moving wave.](docs/assets/status-operational.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/status-operational.png">
+  <img src="docs/assets/status-changes.webp" width="100%" alt="The status page goes from green, All good, to amber, Running slow, to red, Service outage, to blue, Planned work, and back to green.">
+</picture>
 
-| Degraded | Outage |
-| --- | --- |
-| ![Amber page: Running slow](docs/assets/status-degraded.png) | ![Red page: Service outage](docs/assets/status-outage.png) |
-| **Maintenance** | **Data is late** |
-| ![Blue page: Planned work](docs/assets/status-maintenance.png) | ![Grey page: Status delayed](docs/assets/status-delayed.png) |
+A healthy page has a big slow wave. An outage is a flat line with static. Maintenance moves in square steps. If the checks stop arriving, the page [turns grey](docs/assets/status-delayed.png) and says so, because it never claims to be healthy on old data.
 
-You can tell what is going on from across the room. A healthy page has a big slow wave, an outage is a flat line with static, and maintenance moves in square steps. If the checks stop arriving, the page turns grey and says so. It never claims to be healthy on old data. Until the first live check loads, it says it is still checking.
-
-[See it move](https://aloki-alok.github.io/tilde/), or [look at every situation, the emails and the phone view](docs/visual-review.md)
+[Try it live](https://aloki-alok.github.io/tilde/), or [see every situation, the emails and the phone view](docs/visual-review.md).
 
 ## Start it
+
+**With a coding agent.** Paste this into Claude Code, Codex, Cursor or any other:
+
+```text
+Set up a public status page for my product with Tilde, from start to finish.
+
+1. Read https://raw.githubusercontent.com/aloki-alok/tilde/main/skills/status-site-setup/SKILL.md and follow its steps.
+2. Find my product's name, services, public addresses and logo in this project. Ask me only for what you can't find.
+3. Run it with Docker, check the page yourself, then show it to me.
+4. Help me put it online at my own address. Ask me before anything that costs money, changes DNS or sends email.
+```
+
+**By hand.** You need [Docker](https://docs.docker.com/get-started/get-docker/) and one command:
 
 ```sh
 mkdir -p my-status && docker run -d --name status --restart unless-stopped -p 8080:8080 -v ./my-status:/status ghcr.io/aloki-alok/tilde
 ```
 
-Open `http://localhost:8080`. That is the whole install: it checks your services, keeps their history and serves the page, on Intel and ARM servers.
+Open `http://localhost:8080`. That is the whole install, on Intel and ARM servers.
 
 It writes a starter site to `my-status`. Change the names, addresses, logo and colors there, then run `docker restart status`. You never touch the code.
 
 ## What visitors get
+
+<p>
+  <img src="docs/assets/past-incident.png" width="63%" alt="A past incident open on the page, with its start, end and every update on a connected line">
+  <img src="docs/assets/email-outage.png" width="33%" alt="The outage email: red, with the same large letters as the page">
+</p>
 
 - **90 days per service,** one character a day, with uptime to three decimals. Hover, tap or use the arrow keys for the details of a day.
 - **Incidents that open in place,** with a connected timeline and a link they can share.

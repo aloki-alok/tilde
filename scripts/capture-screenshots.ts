@@ -4,6 +4,7 @@ import { chromium, devices } from "@playwright/test";
 import siteConfig from "../examples/email-updates.config.json";
 import type { SiteConfig } from "../packages/domain/src";
 import { type MailEvent, renderStatusMail } from "../packages/email/src";
+import { captureChanges } from "./capture-changes";
 
 const root = resolve(import.meta.dir, "..");
 const output = resolve(root, process.argv[2] ?? "docs/assets");
@@ -122,6 +123,11 @@ try {
       await shoot(desktop, `status-${situation}`);
     }
     await desktop.goto(`${base}/v/operational/#incident-requests-failed-to-start`);
+    await desktop
+      .getByRole("heading", { name: "Past incidents" })
+      .evaluate((heading) =>
+        window.scrollTo(0, heading.getBoundingClientRect().top + scrollY - 40),
+      );
     await shoot(desktop, "past-incident");
     await desktop.goto(`${base}/v/operational/`);
     await desktop.getByRole("button", { name: "Get updates" }).click();
@@ -153,7 +159,12 @@ try {
       await shoot(phone, `phone-${situation}`);
     }
   };
-  await Promise.all([onDesktop(), onPhone(), onMail()]);
+  await Promise.all([
+    onDesktop(),
+    onPhone(),
+    onMail(),
+    captureChanges(browser, base, resolve(output, "status-changes.webp")),
+  ]);
   await browser.close();
   if (problems.length > 0) throw new Error(problems.join("\n"));
 } finally {
