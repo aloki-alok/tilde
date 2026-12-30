@@ -3,6 +3,9 @@ import { startDayDetails } from "@tilde/web/scripts/day-details.ts";
 import { required } from "@tilde/web/scripts/dom.ts";
 import { startHero } from "@tilde/web/scripts/hero.ts";
 import { startMotionControl } from "@tilde/web/scripts/motion-control.ts";
+import { startCopyButtons } from "./copy";
+
+startCopyButtons(document);
 
 const heroes = [...document.querySelectorAll<HTMLCanvasElement>("[data-hero]")].map((canvas) => {
   const hero = startHero(canvas);

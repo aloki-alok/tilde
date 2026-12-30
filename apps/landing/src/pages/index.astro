@@ -1,9 +1,10 @@
 ---
 import { LOOK_NAMES, LOOKS } from "@tilde/look";
+import Copy from "../components/Copy.astro";
 import Step from "../components/Step.astro";
 import Page from "../layouts/Page.astro";
 import { COMPARED_ON, comparison } from "../lib/comparison";
-import { DESCRIPTION, GUIDE, prompts, PUBLISHING, QUICK_START, questions, REPOSITORY, TITLE } from "../lib/copy";
+import { DESCRIPTION, GUIDE, prompts, PUBLISHING, QUICK_START, questions, REPOSITORY, SETUP_PROMPT, TITLE } from "../lib/copy";
 import { ninetyDays, outageMail, outageNotice, degradedRows, record } from "../lib/story";
 
 const structuredData = {
@@ -38,7 +39,11 @@ const structuredData = {
     <div class="page pitch" id="main-content">
       <h1>The open source status page you can read from across the room</h1>
       <p class="lead">It checks your services every minute and draws the answer in text characters. Host it yourself, for free.</p>
-      <p class="actions"><a class="button-main" href={REPOSITORY}>Get it on GitHub</a></p>
+      <div class="setup">
+        <p id="setup-prompt">Paste this into Claude Code, Codex, Cursor or any coding agent. It does the setup and shows you the page.</p>
+        <p class="actions"><Copy text={SETUP_PROMPT} label="Copy the prompt" main /><a href={REPOSITORY}>Get it on GitHub</a></p>
+        <pre tabindex="0" aria-labelledby="setup-prompt"><code set:text={SETUP_PROMPT} /></pre>
+      </div>
       <fieldset class="states" data-states hidden>
         <legend>Try a state</legend>
         {LOOK_NAMES.map((look) => (
@@ -80,11 +85,12 @@ const structuredData = {
       <div data-days set:html={ninetyDays} />
     </Step>
 
-    <Step look="maintenance" note="Next" title="Let your coding agent set it up">
+    <Step look="maintenance" note="Next" title="Your agent helps after setup too">
       <p>The repo comes with skills for Claude Code, Codex and other agents. The agent drafts an incident, and a person publishes it.</p>
       <ul class="prompts">{prompts.map((prompt) => <li>{prompt}</li>)}</ul>
       <p>Prefer to do it by hand? One command starts your page at <code>localhost:8080</code>. You need <a href="https://docs.docker.com/get-started/get-docker/">Docker</a>.</p>
       <pre tabindex="0"><code set:text={QUICK_START} /></pre>
+      <Copy text={QUICK_START} label="Copy the command" />
       <p>Your status page also answers other people's agents. Each one serves its status at <code>/current.json</code> and explains it at <code>/llms.txt</code>, with no key.</p>
     </Step>
 
@@ -116,7 +122,7 @@ const structuredData = {
   <footer class="band" data-look="operational">
     <div class="page closing">
       <p class="closing-line">Set it up before you need it.</p>
-      <p class="actions"><a class="button-main" href={REPOSITORY}>Get it on GitHub</a><a href={GUIDE}>Read the guide</a></p>
+      <p class="actions"><Copy text={SETUP_PROMPT} label="Copy the prompt" main /><a href={REPOSITORY}>Get it on GitHub</a><a href={GUIDE}>Read the guide</a></p>
       <div class="footer-end"><span>AGPL-3.0</span><button type="button" data-motion hidden>Pause animation</button><span>The incident on this page is an example.</span></div>
     </div>
   </footer>

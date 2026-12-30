@@ -37,8 +37,15 @@ export const questions = [
   },
 ];
 
+export const SETUP_PROMPT = `Set up a public status page for my product with Tilde, from start to finish.
+
+1. Read ${REPOSITORY.replace("github.com", "raw.githubusercontent.com")}/main/skills/status-site-setup/SKILL.md and follow its steps.
+2. Find my product's name, services, public addresses and logo in this project. Ask me only for what you can't find.
+3. Run it with Docker, check the page yourself, then show it to me.
+4. Help me put it online at my own address. Ask me before anything that costs money, changes DNS or sends email.`;
+
 export const prompts = [
-  "Set up a status page for our API and website",
+  "Add our new search service to the status page",
   "Checkout is failing. Write the status update",
 ];
 

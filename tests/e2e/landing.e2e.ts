@@ -18,6 +18,20 @@ test("the landing page loads clean, fits the screen and links to the source", as
   expect(errors).toEqual([]);
 });
 
+test("one button copies the whole setup prompt", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => {
+      document.documentElement.dataset.clipboard = text;
+    };
+  });
+  await page.goto(address);
+  const shown = await page.locator(".setup pre").textContent();
+  await page.getByRole("button", { name: "Copy the prompt" }).first().click();
+  await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+  expect(await page.locator("html").getAttribute("data-clipboard")).toBe(shown);
+  expect(shown).toContain("/main/skills/status-site-setup/SKILL.md");
+});
+
 test("choosing a state repaints the opening", async ({ page }) => {
   await page.goto(address);
   const opening = page.locator("[data-stage]");

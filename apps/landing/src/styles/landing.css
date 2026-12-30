@@ -52,6 +52,56 @@
   text-decoration: underline;
 }
 
+.setup {
+  max-width: 760px;
+  margin-top: 28px;
+}
+
+.setup pre {
+  margin: 20px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.setup .actions {
+  margin-top: 16px;
+}
+
+.copy {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 24px;
+  cursor: pointer;
+}
+
+.copy[hidden] {
+  display: none;
+}
+
+.copy > * {
+  grid-area: 1 / 1;
+}
+
+.copy[data-copied] [data-copy-label] {
+  visibility: hidden;
+}
+
+.copy:active {
+  transform: scale(0.97);
+}
+
+.button-outline {
+  border: 1px dashed var(--soft);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+
+.button-outline:hover {
+  border-style: solid;
+}
+
 .states {
   display: flex;
   flex-wrap: wrap;

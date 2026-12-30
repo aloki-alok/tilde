@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { COMPARED_ON, comparison } from "../lib/comparison";
-import { DESCRIPTION, GUIDE, questions, REPOSITORY } from "../lib/copy";
+import { DESCRIPTION, GUIDE, questions, REPOSITORY, SETUP_PROMPT } from "../lib/copy";
 
 export const GET: APIRoute = () => {
   const raw = REPOSITORY.replace("github.com", "raw.githubusercontent.com");
@@ -13,6 +13,10 @@ export const GET: APIRoute = () => {
 - [Every setting](${raw}/main/docs/self-hosting/configuration.md): the one JSON file a site needs
 - [Set up a site](${raw}/main/skills/status-site-setup/SKILL.md): steps for a coding agent
 - [Write an incident](${raw}/main/skills/status-incident-write/SKILL.md): steps for a coding agent
+
+## Set it up with a coding agent
+
+${SETUP_PROMPT}
 
 ## How it compares (checked ${COMPARED_ON})
 
