@@ -78,7 +78,6 @@ function mailEnvironment(site: SiteConfig, paths: Paths) {
     STATUS_PUBLIC_BASE_URL: `https://${site.domains.primary}`,
     ...process.env,
     STATUS_SITE_CONFIG: paths.config,
-    STATUS_SITE_ROOT: paths.folder,
     STATUS_DATABASE: paths.database,
     HOST: "127.0.0.1",
     PORT: String(MAIL_PORT),

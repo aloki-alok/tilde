@@ -47,10 +47,26 @@ describe("status mail renderer", () => {
     });
     expect(mail.subject).toBe("Example updates: Confirm status updates");
     expect(mail.text).toContain("confirm?token=secret.token");
-    expect(mail.html).toContain("cid:site-logo");
-    expect(mail.html).toContain("cid:header-media");
+    expect(mail.html).toContain('src="https://status.example.com/site-assets/mail-logo.png"');
+    expect(mail.html).toContain('src="https://status.example.com/site-assets/mail-header.gif"');
     expect(mail.headers["List-Unsubscribe"]).toBeUndefined();
-    expect(mail.attachments).toHaveLength(2);
+    expect(mail.html).not.toContain("cid:");
+  });
+
+  test("keeps the letter art out of the inbox preview", () => {
+    const { html } = renderStatusMail({
+      site,
+      recipient: "person@example.com",
+      publicBaseUrl: "https://status.example.com",
+      event: {
+        kind: "confirmation",
+        eventId: "confirm-001",
+        token: "secret.token",
+        expiresAt: "2026-09-08T11:00:00Z",
+      },
+    });
+    const preview = html.slice(html.indexOf("display:none"), html.indexOf("<table"));
+    expect(preview.match(/&zwnj;&nbsp;/g)?.length).toBeGreaterThanOrEqual(100);
   });
 
   test("adds one-click unsubscribe headers to curated updates", () => {

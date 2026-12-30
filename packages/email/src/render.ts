@@ -1,3 +1,4 @@
+import { extname } from "node:path";
 import { type SiteConfig, validateSiteConfig } from "@tilde/domain/site";
 import { normalizeEmail } from "@tilde/domain/subscription";
 import { duration, formatDate, formatTime, type LookName, lookFor, pagePalette } from "@tilde/look";
@@ -44,12 +45,6 @@ type MaintenanceEvent = {
 
 export type MailEvent = ConfirmationEvent | IncidentEvent | MaintenanceEvent;
 
-export type MailAttachmentReference = {
-  contentId: string;
-  path: string;
-  alt: string;
-};
-
 export type RenderedMail = {
   messageId: string;
   category: MailEvent["kind"];
@@ -60,7 +55,6 @@ export type RenderedMail = {
   text: string;
   html: string;
   headers: Record<string, string>;
-  attachments: MailAttachmentReference[];
 };
 
 export type RenderMailInput = {
@@ -226,6 +220,7 @@ function eventDetails(site: SiteConfig, event: MailEvent) {
 const FONT = "font-family:'JetBrains Mono',Menlo,Consolas,'Courier New',monospace;";
 const TABLE = 'role="presentation" width="100%" cellpadding="0" cellspacing="0"';
 const MAX_MAIL_UPDATES = 10;
+const PREVIEW_FILLER = "&zwnj;&nbsp;".repeat(120);
 
 export function renderStatusMail(input: RenderMailInput): RenderedMail {
   if (!validateSiteConfig(input.site)) throw new Error("Site configuration is invalid");
@@ -275,32 +270,16 @@ export function renderStatusMail(input: RenderMailInput): RenderedMail {
   const unsubscribeUrl = input.unsubscribeToken
     ? `${baseUrl}/api/v1/subscriptions/unsubscribe?token=${encodeURIComponent(input.unsubscribeToken)}`
     : null;
-  const attachments: MailAttachmentReference[] = [];
-  if (templates?.logoPath) {
-    attachments.push({
-      contentId: "site-logo",
-      path: templates.logoPath,
-      alt: input.site.brand.logoAlt,
-    });
-  }
-  if (templates?.headerMedia) {
-    attachments.push({
-      contentId: "header-media",
-      path: templates.headerMedia.path,
-      alt: templates.headerMedia.alt,
-    });
-  }
-
   const scene = eventScene(input.event);
   const palette = pagePalette(input.site.presentation.semanticColors, scene.look);
   const siteName = escapeHtml(input.site.displayName);
-  const logo = attachments.find((attachment) => attachment.contentId === "site-logo");
-  const media = attachments.find((attachment) => attachment.contentId === "header-media");
-  const brandHtml = logo
-    ? `<img src="cid:${logo.contentId}" alt="${escapeHtml(logo.alt)}" width="190" style="display:block;max-width:100%;height:auto;border:0">`
+  const image = (name: string, path: string, alt: string, width = "") =>
+    `<img src="${baseUrl}/site-assets/${name}${extname(path)}" alt="${escapeHtml(alt)}"${width} style="display:block;max-width:100%;height:auto;border:0">`;
+  const brandHtml = templates?.logoPath
+    ? image("mail-logo", templates.logoPath, input.site.brand.logoAlt, ' width="190"')
     : siteName;
-  const mediaHtml = media
-    ? `<tr><td style="padding:20px 24px 0"><img src="cid:${media.contentId}" alt="${escapeHtml(media.alt)}" style="display:block;max-width:100%;height:auto;border:0"></td></tr>`
+  const mediaHtml = templates?.headerMedia
+    ? `<tr><td style="padding:20px 24px 0">${image("mail-header", templates.headerMedia.path, templates.headerMedia.alt)}</td></tr>`
     : "";
   const updates =
     input.event.kind === "confirmation"
@@ -356,8 +335,7 @@ export function renderStatusMail(input: RenderMailInput): RenderedMail {
     to: recipient,
     subject,
     text: `${emoticon ? `${emoticon} ` : ""}${copy.eyebrow}\n\n${copy.title}\n\n${copy.message}${detailText ? `\n\n${detailText}` : ""}${earlierText ? `\n\nEarlier updates\n${earlierText}` : ""}\n\n${copy.action}: ${actionUrl}\n\n${signOff}${unsubscribeText}`,
-    html: `<!doctype html><html lang="${escapeHtml(input.site.locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="dark"><title>${escapeHtml(copy.title)}</title></head><body style="margin:0;padding:0;background:${palette.background};-webkit-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden">${escapeHtml(copy.message)}</div><table ${TABLE} bgcolor="${palette.background}" style="background:${palette.background}"><tr><td align="center"><table ${TABLE} style="max-width:600px;table-layout:fixed;text-align:left"><tr><td style="${FONT}padding:24px 24px 0;font-size:18px;font-weight:700;color:${palette.ink}">${brandHtml}</td></tr><tr><td style="padding:0"><div aria-hidden="true" style="font-family:Menlo,Consolas,'Courier New',monospace;font-size:8px;line-height:9px;height:153px;overflow:hidden;white-space:nowrap;color:${palette.dim}">${mailArt(scene.word, scene.look, palette.ink)}</div></td></tr>${mediaHtml}<tr><td style="${FONT}padding:20px 24px 0;color:${palette.ink}"><p style="margin:0 0 6px;font-size:14px;line-height:21px;color:${palette.soft}">${escapeHtml(emoticon ? `${emoticon} ${copy.eyebrow}` : copy.eyebrow)}</p><h1 style="margin:0;font-size:24px;line-height:31px;font-weight:700;letter-spacing:-.02em">${escapeHtml(copy.title)}</h1>${leadHtml}</td></tr>${detailHtml}${updateHtml ? `<tr><td style="padding:12px 24px 0"><table ${TABLE}>${updateHtml}</table></td></tr>` : ""}<tr><td style="padding:20px 24px 32px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="${palette.ink}"><a href="${escapeHtml(actionUrl)}" style="${FONT}display:inline-block;padding:14px 22px;font-size:15px;font-weight:700;color:${palette.background};text-decoration:none">${escapeHtml(copy.action)}</a></td></tr></table></td></tr><tr><td style="padding:0 24px 32px"><div style="${FONT}${rule}padding:16px 0 0;font-size:13px;line-height:20px;color:${palette.soft}"><strong style="color:${palette.ink}">${escapeHtml(signOff)}</strong><br>${unsubscribeUrl ? `You get this because you signed up for ${siteName} status emails. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${palette.soft}">Unsubscribe</a>` : "If you did not ask for this, ignore this email. You will not receive updates until you confirm your address."}</div></td></tr></table></td></tr></table></body></html>`,
+    html: `<!doctype html><html lang="${escapeHtml(input.site.locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="dark"><title>${escapeHtml(copy.title)}</title></head><body style="margin:0;padding:0;background:${palette.background};-webkit-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden">${escapeHtml(copy.message)}${PREVIEW_FILLER}</div><table ${TABLE} bgcolor="${palette.background}" style="background:${palette.background}"><tr><td align="center"><table ${TABLE} style="max-width:600px;table-layout:fixed;text-align:left"><tr><td style="${FONT}padding:24px 24px 0;font-size:18px;font-weight:700;color:${palette.ink}">${brandHtml}</td></tr><tr><td style="padding:0"><div aria-hidden="true" style="font-family:Menlo,Consolas,'Courier New',monospace;font-size:8px;line-height:9px;height:153px;overflow:hidden;white-space:nowrap;color:${palette.dim}">${mailArt(scene.word, scene.look, palette.ink)}</div></td></tr>${mediaHtml}<tr><td style="${FONT}padding:20px 24px 0;color:${palette.ink}"><p style="margin:0 0 6px;font-size:14px;line-height:21px;color:${palette.soft}">${escapeHtml(emoticon ? `${emoticon} ${copy.eyebrow}` : copy.eyebrow)}</p><h1 style="margin:0;font-size:24px;line-height:31px;font-weight:700;letter-spacing:-.02em">${escapeHtml(copy.title)}</h1>${leadHtml}</td></tr>${detailHtml}${updateHtml ? `<tr><td style="padding:12px 24px 0"><table ${TABLE}>${updateHtml}</table></td></tr>` : ""}<tr><td style="padding:20px 24px 32px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="${palette.ink}"><a href="${escapeHtml(actionUrl)}" style="${FONT}display:inline-block;padding:14px 22px;font-size:15px;font-weight:700;color:${palette.background};text-decoration:none">${escapeHtml(copy.action)}</a></td></tr></table></td></tr><tr><td style="padding:0 24px 32px"><div style="${FONT}${rule}padding:16px 0 0;font-size:13px;line-height:20px;color:${palette.soft}"><strong style="color:${palette.ink}">${escapeHtml(signOff)}</strong><br>${unsubscribeUrl ? `You get this because you signed up for ${siteName} status emails. <a href="${escapeHtml(unsubscribeUrl)}" style="color:${palette.soft}">Unsubscribe</a>` : "If you did not ask for this, ignore this email. You will not receive updates until you confirm your address."}</div></td></tr></table></td></tr></table></body></html>`,
     headers,
-    attachments,
   };
 }
