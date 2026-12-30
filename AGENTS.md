@@ -29,7 +29,7 @@ Use Bun 1.3.14 (pinned in `packageManager`). Do not use npm or yarn.
 - `packages/snapshot`, `packages/monitor`, `packages/email`, `packages/cli`: publishers, probes, mail rendering, the `status` CLI.
 - `packages/aws-infrastructure`: delivery-disabled CloudFront preview stack.
 - `examples/`: runnable site configs. `tests/e2e/`: Playwright tests. `scripts/`: repo checks.
-- `skills/`: agent skills for people who run a status site. `.claude/skills` and `.agents/skills` link here.
+- `skills/`: agent skills for people who run a status site. When you set up a site or write an incident here, read the matching `SKILL.md` first.
 - `docs/self-hosting/`: operator docs. Start at `docs/self-hosting/README.md`.
 
 ## Rules

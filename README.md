@@ -74,7 +74,13 @@ The repo has skills for Claude Code, Codex and other agents that read `SKILL.md`
 | [`status-site-setup`](skills/status-site-setup/SKILL.md) | "Set up a status page for our API and website" |
 | [`status-incident-write`](skills/status-incident-write/SKILL.md) | "Checkout is failing, write the status update" |
 
-An agent that works inside this repo finds them by itself. The agent drafts an incident, and a person publishes it.
+Add them to your own project. This copies the two skill files, not the whole repo:
+
+```sh
+npx skills add aloki-alok/uptime-status
+```
+
+The agent drafts an incident, and a person publishes it.
 
 Each status site also serves `/llms.txt` and `/current.json`, so any agent can answer "is their API working?" with one request and no key.
 
