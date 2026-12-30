@@ -12,7 +12,7 @@ An open source status page you host yourself. It draws your status in text chara
 
 You can tell what is going on from across the room. A healthy page has a big slow wave, an outage is a flat line with static, and maintenance moves in square steps. If the checks stop arriving, the page turns grey and says so. It never claims to be healthy on old data. Until the first live check loads, it says it is still checking.
 
-[See every situation, the emails and the phone view](docs/visual-review.md)
+[See it move](https://aloki-alok.github.io/tilde/), or [look at every situation, the emails and the phone view](docs/visual-review.md)
 
 ## Start it
 
