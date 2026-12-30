@@ -12,6 +12,11 @@ function retryable(error: unknown) {
   return !["MessageRejected", "BadRequestException", "NotFoundException"].includes(name);
 }
 
+function failureLog(event: string, error: unknown) {
+  const reason = error instanceof Error ? error.name : "unknown";
+  return JSON.stringify({ event, reason, retryable: retryable(error) });
+}
+
 function deliveryId(delivery: ClaimedDelivery) {
   const identity = [
     delivery.siteId,
@@ -127,9 +132,7 @@ export class DeliveryWorker {
           this.now().toISOString(),
           retryable(error),
         );
-        console.error(
-          JSON.stringify({ event: "confirmation.delivery_failed", retryable: retryable(error) }),
-        );
+        console.error(failureLog("confirmation.delivery_failed", error));
       }
     }
 
@@ -166,9 +169,7 @@ export class DeliveryWorker {
           notificationsSent += 1;
         } catch (error) {
           this.notices.fail(delivery, this.now().toISOString(), retryable(error));
-          console.error(
-            JSON.stringify({ event: "notice.delivery_failed", retryable: retryable(error) }),
-          );
+          console.error(failureLog("notice.delivery_failed", error));
         }
       }
     }

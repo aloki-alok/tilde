@@ -61,7 +61,6 @@ const service = new SubscriptionService(subscribers, {
 const sender = new SesMailSender(
   site.subscriptions.delivery.region,
   required("STATUS_SES_CONFIGURATION_SET"),
-  required("STATUS_SITE_ROOT"),
 );
 const worker = new DeliveryWorker(
   configuredSite,

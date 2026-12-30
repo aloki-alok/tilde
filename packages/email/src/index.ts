@@ -1,5 +1,4 @@
 export type {
-  MailAttachmentReference,
   MailEvent,
   MailUpdate,
   RenderedMail,
